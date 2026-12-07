@@ -1,0 +1,899 @@
+{
+  "schema": "lineholt.load-report.v1",
+  "runId": "load-dec07",
+  "ok": true,
+  "allRampStepsPresent": true,
+  "verifiedFullRun": true,
+  "timingMethod": {
+    "latency": "Nearest rank of end_ns - start_ns for every attempted application request, including failures; milliseconds.",
+    "concurrency": "Sweep half-open measured intervals; at equal timestamps an ending interval leaves before a starting interval enters.",
+    "clock": "One generator clock per step; adjacent steps do not overlap.",
+    "throughput": "Active windows include internal pacing. End-to-end rates also include time between checkpoints.",
+    "seedAndPeerCounts": "Ledger counts are cumulative. Interval counts subtract the previous checkpoint, with a fresh database at the first."
+  },
+  "issues": [],
+  "steps": [
+    {
+      "targetCumulativeSessions": 1000,
+      "targetAdditionalSessions": 1000,
+      "generatorEvidence": [
+        {
+          "firstUid": 0,
+          "endUidExclusive": 1000,
+          "distinctNewCookies": 1000,
+          "publishedRooms": 10,
+          "startNs": 1796672733080758081,
+          "endNs": 1796672739388333714,
+          "workers": 8,
+          "roomSize": 100,
+          "roomsInFlight": 1,
+          "generatorFailures": 0,
+          "instrumentedPeakRequests": 8,
+          "instrumentedPeakSessions": 100,
+          "peerTrades": 250,
+          "seedTrades": 500,
+          "placementBids": 100,
+          "fileSha256": {
+            "step.json": "1576108823741538978777764b4bf6f91448186f42cda9089b795b718c0a7c93",
+            "requests.csv.gz": "9aa19e7a5a709c863dc4c139452850ec4d289f563327cf3924bba613334c3082",
+            "sessions.csv.gz": "b942bc97a108f3cf6c155652c0378a1f04a6e3a046489c7ccc59866d6ec93695",
+            "rooms.csv": "8ba0f084ca3ad635e03cfe395e926b15d423a5f4e05f61c0bc0e1eeb4d2b7312"
+          }
+        }
+      ],
+      "auditSha256": "57462b6ecbc11be3814a3133b52204fdf59fc8ab648ecb96bc3acee40e346d63",
+      "issues": [],
+      "ok": true,
+      "interval": {
+        "sessionsStarted": 1000,
+        "sessionsCompleted": 1000,
+        "requests": 6110,
+        "successfulRequests": 6110,
+        "failedRequests": 0,
+        "http200": 6110,
+        "httpStatusCounts": {
+          "200": 6110
+        },
+        "operationCounts": {
+          "cancel": 1000,
+          "peer_maker": 250,
+          "peer_taker": 250,
+          "placement": 100,
+          "portfolio": 1000,
+          "publish": 10,
+          "read_book": 1000,
+          "rest": 1000,
+          "seed_trade": 500,
+          "session": 1000
+        },
+        "failedOperations": {},
+        "requestLatencyMs": {
+          "samples": 6110,
+          "p50": 3.870943,
+          "p95": 14.772879,
+          "p99": 41.821175,
+          "max": 162.12118
+        },
+        "startNs": 1796672733080758081,
+        "endNs": 1796672739388333714,
+        "peakActiveRequests": 8,
+        "peakActiveSessions": 100,
+        "throughput": {
+          "seconds": 6.307575633,
+          "requestsPerSecond": 968.676,
+          "completedSessionsPerSecond": 158.54
+        },
+        "databaseDelta": {
+          "uniqueSessions": 1000,
+          "traderSessions": 1000,
+          "peerMatchedTrades": 250,
+          "peerMatchedShares": 250,
+          "seedMatchedTrades": 500,
+          "cancellations": 1000,
+          "placements": 100
+        }
+      },
+      "cumulative": {
+        "sessionsStarted": 1000,
+        "sessionsCompleted": 1000,
+        "requests": 6110,
+        "successfulRequests": 6110,
+        "failedRequests": 0,
+        "http200": 6110,
+        "httpStatusCounts": {
+          "200": 6110
+        },
+        "operationCounts": {
+          "cancel": 1000,
+          "peer_maker": 250,
+          "peer_taker": 250,
+          "placement": 100,
+          "portfolio": 1000,
+          "publish": 10,
+          "read_book": 1000,
+          "rest": 1000,
+          "seed_trade": 500,
+          "session": 1000
+        },
+        "failedOperations": {},
+        "requestLatencyMs": {
+          "samples": 6110,
+          "p50": 3.870943,
+          "p95": 14.772879,
+          "p99": 41.821175,
+          "max": 162.12118
+        },
+        "distinctSessionCookies": 1000,
+        "peakActiveRequests": 8,
+        "peakActiveSessions": 100,
+        "throughputActiveWindows": {
+          "seconds": 6.307575633,
+          "requestsPerSecond": 968.676,
+          "completedSessionsPerSecond": 158.54
+        },
+        "throughputIncludingPauses": {
+          "seconds": 6.307575633,
+          "requestsPerSecond": 968.676,
+          "completedSessionsPerSecond": 158.54
+        }
+      },
+      "databaseAudit": {
+        "cancellations": 1000,
+        "checks": {
+          "all cohort rooms and all participants traded": true,
+          "all community rooms belong to the isolated run": true,
+          "all traders have their portfolio projection": true,
+          "automatic desk buy reservations match its open orders": true,
+          "automatic practice books have no workload traders": true,
+          "both legs of every binary pair have 100 cents of escrow": true,
+          "cancellation references a newly issued order ID": true,
+          "cohort stayed unsettled and all commands changed its version": true,
+          "complete contiguous UID range with unique session keys": true,
+          "complete pairs issued only for complementary peer buys": true,
+          "complete retained chart contains only single-share fills at 50 or 51": true,
+          "each cohort book contains only its original seed ladder": true,
+          "each operation has one committed receipt": true,
+          "each portfolio row maps to one enrolled visitor and room": true,
+          "each trader has the required accepted operations": true,
+          "each visitor acquired exactly one assigned share and holds no reserve": true,
+          "each visitor appears once in its assigned cohort": true,
+          "every committed shared request belongs to an audited cohort": true,
+          "every stored bid has its unique committed command": true,
+          "every tenth enrolled visitor places precisely the prescribed paper line": true,
+          "expected cumulative fills, cancellations and placements": true,
+          "first cohort trader published the corresponding room": true,
+          "fresh isolated database contains exactly the checkpoint sessions": true,
+          "funded wallets equal trading identities": true,
+          "independently counted prints agree with room volume": true,
+          "isolated workload has no unrelated private Los Angeles balances": true,
+          "materialized portfolio equals the authoritative room position": true,
+          "one distinct database wallet per assigned UID": true,
+          "open order owner has a position record": true,
+          "orders are unique positive open quantities at valid prices": true,
+          "owned and reserved shares reconcile to live sell orders": true,
+          "placement allocation and annual premium agree": true,
+          "position belongs to a distinct participating session": true,
+          "private Mesa wallets remain fully funded with zero starting or reserved shares": true,
+          "private command receipts bind a unique actual desk bid and session": true,
+          "request IDs belong to this cohort run": true,
+          "request UID belongs to its room": true,
+          "resting order payload is three shares at one cent": true,
+          "room identity and settlement metadata match its body": true,
+          "seed receives exactly the cash from the 51-cent fills": true,
+          "seed starts with equal pairs and supplies the 51-cent Yes shares": true,
+          "stored cash plus locked collateral equals all opening allocations": true,
+          "trade payload matches assigned side, price and single share": true,
+          "unique contiguous 100-visitor cohorts": true,
+          "wallet cash matches the executed price and all released reservations": true
+        },
+        "cohortRequests": 3010,
+        "cohortRooms": 10,
+        "creditConservation": {
+          "deltaCents": 0,
+          "finalCents": 3415000000,
+          "initialCents": 3415000000,
+          "ledgers": {
+            "autonomous practice": {
+              "collateralCents": 400000000,
+              "deskAvailableCents": 999989119,
+              "deskReservedCents": 10881,
+              "openingCents": 1400000000
+            },
+            "community seed": {
+              "collateralCents": 5025000,
+              "deskAvailableCents": 9560500,
+              "deskReservedCents": 465000,
+              "openingCents": 15000000
+            },
+            "community visitors": {
+              "availableCents": 999949500,
+              "openingCents": 1000000000,
+              "reservedCents": 0
+            },
+            "private Mesa": {
+              "availableCents": 1000000000,
+              "openingCents": 1000000000,
+              "reservedCents": 0
+            }
+          }
+        },
+        "databaseSessions": 1000,
+        "expectedSessions": 1000,
+        "failureCounts": {},
+        "ok": true,
+        "peerMatchedShares": 250,
+        "peerMatchedTrades": 250,
+        "placements": 100,
+        "practiceRooms": 1,
+        "runId": "load-dec07",
+        "schema": "lineholt.load-audit.v1",
+        "seedMatchedShares": 500,
+        "seedMatchedTrades": 500,
+        "traderSessions": 1000,
+        "uniqueSessions": 1000
+      }
+    },
+    {
+      "targetCumulativeSessions": 10000,
+      "targetAdditionalSessions": 9000,
+      "generatorEvidence": [
+        {
+          "firstUid": 1000,
+          "endUidExclusive": 10000,
+          "distinctNewCookies": 9000,
+          "publishedRooms": 90,
+          "startNs": 1796672746864155772,
+          "endNs": 1796672792237862041,
+          "workers": 16,
+          "roomSize": 100,
+          "roomsInFlight": 2,
+          "generatorFailures": 0,
+          "instrumentedPeakRequests": 16,
+          "instrumentedPeakSessions": 200,
+          "peerTrades": 2250,
+          "seedTrades": 4500,
+          "placementBids": 900,
+          "fileSha256": {
+            "step.json": "143c9b3365862a8b44dcfe1498dfc55321e1e5f6bb5560c7733c337d974fec69",
+            "requests.csv.gz": "8d675f4a2a2eb647a85c6ae026e531d353982d421bf85384ba88da11d5c5eedc",
+            "sessions.csv.gz": "8cd499527bf7aac424a5cc58ca8ab35c6e20a0dd99d882b6c92603b6e831935b",
+            "rooms.csv": "715356eb0ed8916a04a143ce864dd76a8ae30f3dcc40a8f64c7b1088c7ae734e"
+          }
+        }
+      ],
+      "auditSha256": "6863239b7d81ce86bbb9f9108f8025a008dc6c665525523ee62dbfe397f66685",
+      "issues": [],
+      "ok": true,
+      "interval": {
+        "sessionsStarted": 9000,
+        "sessionsCompleted": 9000,
+        "requests": 54990,
+        "successfulRequests": 54990,
+        "failedRequests": 0,
+        "http200": 54990,
+        "httpStatusCounts": {
+          "200": 54990
+        },
+        "operationCounts": {
+          "cancel": 9000,
+          "peer_maker": 2250,
+          "peer_taker": 2250,
+          "placement": 900,
+          "portfolio": 9000,
+          "publish": 90,
+          "read_book": 9000,
+          "rest": 9000,
+          "seed_trade": 4500,
+          "session": 9000
+        },
+        "failedOperations": {},
+        "requestLatencyMs": {
+          "samples": 54990,
+          "p50": 10.26596,
+          "p95": 25.668792,
+          "p99": 42.626807,
+          "max": 561.641312
+        },
+        "startNs": 1796672746864155772,
+        "endNs": 1796672792237862041,
+        "peakActiveRequests": 16,
+        "peakActiveSessions": 200,
+        "throughput": {
+          "seconds": 45.373706269,
+          "requestsPerSecond": 1211.935,
+          "completedSessionsPerSecond": 198.353
+        },
+        "databaseDelta": {
+          "uniqueSessions": 9000,
+          "traderSessions": 9000,
+          "peerMatchedTrades": 2250,
+          "peerMatchedShares": 2250,
+          "seedMatchedTrades": 4500,
+          "cancellations": 9000,
+          "placements": 900
+        }
+      },
+      "cumulative": {
+        "sessionsStarted": 10000,
+        "sessionsCompleted": 10000,
+        "requests": 61100,
+        "successfulRequests": 61100,
+        "failedRequests": 0,
+        "http200": 61100,
+        "httpStatusCounts": {
+          "200": 61100
+        },
+        "operationCounts": {
+          "cancel": 10000,
+          "peer_maker": 2500,
+          "peer_taker": 2500,
+          "placement": 1000,
+          "portfolio": 10000,
+          "publish": 100,
+          "read_book": 10000,
+          "rest": 10000,
+          "seed_trade": 5000,
+          "session": 10000
+        },
+        "failedOperations": {},
+        "requestLatencyMs": {
+          "samples": 61100,
+          "p50": 9.712591,
+          "p95": 25.181682,
+          "p99": 42.482242,
+          "max": 561.641312
+        },
+        "distinctSessionCookies": 10000,
+        "peakActiveRequests": 16,
+        "peakActiveSessions": 200,
+        "throughputActiveWindows": {
+          "seconds": 51.681281902,
+          "requestsPerSecond": 1182.246,
+          "completedSessionsPerSecond": 193.494
+        },
+        "throughputIncludingPauses": {
+          "seconds": 59.15710396,
+          "requestsPerSecond": 1032.843,
+          "completedSessionsPerSecond": 169.041
+        }
+      },
+      "databaseAudit": {
+        "cancellations": 10000,
+        "checks": {
+          "all cohort rooms and all participants traded": true,
+          "all community rooms belong to the isolated run": true,
+          "all traders have their portfolio projection": true,
+          "automatic desk buy reservations match its open orders": true,
+          "automatic practice books have no workload traders": true,
+          "both legs of every binary pair have 100 cents of escrow": true,
+          "cancellation references a newly issued order ID": true,
+          "cohort stayed unsettled and all commands changed its version": true,
+          "complete contiguous UID range with unique session keys": true,
+          "complete pairs issued only for complementary peer buys": true,
+          "complete retained chart contains only single-share fills at 50 or 51": true,
+          "each cohort book contains only its original seed ladder": true,
+          "each operation has one committed receipt": true,
+          "each portfolio row maps to one enrolled visitor and room": true,
+          "each trader has the required accepted operations": true,
+          "each visitor acquired exactly one assigned share and holds no reserve": true,
+          "each visitor appears once in its assigned cohort": true,
+          "every committed shared request belongs to an audited cohort": true,
+          "every stored bid has its unique committed command": true,
+          "every tenth enrolled visitor places precisely the prescribed paper line": true,
+          "expected cumulative fills, cancellations and placements": true,
+          "first cohort trader published the corresponding room": true,
+          "fresh isolated database contains exactly the checkpoint sessions": true,
+          "funded wallets equal trading identities": true,
+          "independently counted prints agree with room volume": true,
+          "isolated workload has no unrelated private Los Angeles balances": true,
+          "materialized portfolio equals the authoritative room position": true,
+          "one distinct database wallet per assigned UID": true,
+          "open order owner has a position record": true,
+          "orders are unique positive open quantities at valid prices": true,
+          "owned and reserved shares reconcile to live sell orders": true,
+          "placement allocation and annual premium agree": true,
+          "position belongs to a distinct participating session": true,
+          "private Mesa wallets remain fully funded with zero starting or reserved shares": true,
+          "private command receipts bind a unique actual desk bid and session": true,
+          "request IDs belong to this cohort run": true,
+          "request UID belongs to its room": true,
+          "resting order payload is three shares at one cent": true,
+          "room identity and settlement metadata match its body": true,
+          "seed receives exactly the cash from the 51-cent fills": true,
+          "seed starts with equal pairs and supplies the 51-cent Yes shares": true,
+          "stored cash plus locked collateral equals all opening allocations": true,
+          "trade payload matches assigned side, price and single share": true,
+          "unique contiguous 100-visitor cohorts": true,
+          "wallet cash matches the executed price and all released reservations": true
+        },
+        "cohortRequests": 30100,
+        "cohortRooms": 100,
+        "creditConservation": {
+          "deltaCents": 0,
+          "finalCents": 21550000000,
+          "initialCents": 21550000000,
+          "ledgers": {
+            "autonomous practice": {
+              "collateralCents": 400000000,
+              "deskAvailableCents": 999988572,
+              "deskReservedCents": 11428,
+              "openingCents": 1400000000
+            },
+            "community seed": {
+              "collateralCents": 50250000,
+              "deskAvailableCents": 95605000,
+              "deskReservedCents": 4650000,
+              "openingCents": 150000000
+            },
+            "community visitors": {
+              "availableCents": 9999495000,
+              "openingCents": 10000000000,
+              "reservedCents": 0
+            },
+            "private Mesa": {
+              "availableCents": 10000000000,
+              "openingCents": 10000000000,
+              "reservedCents": 0
+            }
+          }
+        },
+        "databaseSessions": 10000,
+        "expectedSessions": 10000,
+        "failureCounts": {},
+        "ok": true,
+        "peerMatchedShares": 2500,
+        "peerMatchedTrades": 2500,
+        "placements": 1000,
+        "practiceRooms": 1,
+        "runId": "load-dec07",
+        "schema": "lineholt.load-audit.v1",
+        "seedMatchedShares": 5000,
+        "seedMatchedTrades": 5000,
+        "traderSessions": 10000,
+        "uniqueSessions": 10000
+      }
+    },
+    {
+      "targetCumulativeSessions": 50000,
+      "targetAdditionalSessions": 40000,
+      "generatorEvidence": [
+        {
+          "firstUid": 10000,
+          "endUidExclusive": 50000,
+          "distinctNewCookies": 40000,
+          "publishedRooms": 400,
+          "startNs": 1796672805403344609,
+          "endNs": 1796673008454267129,
+          "workers": 24,
+          "roomSize": 100,
+          "roomsInFlight": 3,
+          "generatorFailures": 0,
+          "instrumentedPeakRequests": 24,
+          "instrumentedPeakSessions": 300,
+          "peerTrades": 10000,
+          "seedTrades": 20000,
+          "placementBids": 4000,
+          "fileSha256": {
+            "step.json": "22245a2ecd1f508f121a34ff10d8aa2ffc81e82fa46c9df67b629434843d698f",
+            "requests.csv.gz": "a0138863472224ade526d97697e3f890f9a8ff28a14157145c2f2dc238f45700",
+            "sessions.csv.gz": "8eae170312e42c0383b1e53500792b0675228742693b0abfda4b9bf9c1710db9",
+            "rooms.csv": "c981b6eba2fb1f8568498260710b7c24d20654c2153cbf53905d2f001f152bc0"
+          }
+        }
+      ],
+      "auditSha256": "f5f03ea110cc780859d30b6be38117f8d2d93aeb7b941435eeb344732ec28a72",
+      "issues": [],
+      "ok": true,
+      "interval": {
+        "sessionsStarted": 40000,
+        "sessionsCompleted": 40000,
+        "requests": 244400,
+        "successfulRequests": 244400,
+        "failedRequests": 0,
+        "http200": 244400,
+        "httpStatusCounts": {
+          "200": 244400
+        },
+        "operationCounts": {
+          "cancel": 40000,
+          "peer_maker": 10000,
+          "peer_taker": 10000,
+          "placement": 4000,
+          "portfolio": 40000,
+          "publish": 400,
+          "read_book": 40000,
+          "rest": 40000,
+          "seed_trade": 20000,
+          "session": 40000
+        },
+        "failedOperations": {},
+        "requestLatencyMs": {
+          "samples": 244400,
+          "p50": 17.822393,
+          "p95": 36.88437,
+          "p99": 48.839287,
+          "max": 1051.232767
+        },
+        "startNs": 1796672805403344609,
+        "endNs": 1796673008454267129,
+        "peakActiveRequests": 24,
+        "peakActiveSessions": 300,
+        "throughput": {
+          "seconds": 203.05092252,
+          "requestsPerSecond": 1203.639,
+          "completedSessionsPerSecond": 196.995
+        },
+        "databaseDelta": {
+          "uniqueSessions": 40000,
+          "traderSessions": 40000,
+          "peerMatchedTrades": 10000,
+          "peerMatchedShares": 10000,
+          "seedMatchedTrades": 20000,
+          "cancellations": 40000,
+          "placements": 4000
+        }
+      },
+      "cumulative": {
+        "sessionsStarted": 50000,
+        "sessionsCompleted": 50000,
+        "requests": 305500,
+        "successfulRequests": 305500,
+        "failedRequests": 0,
+        "http200": 305500,
+        "httpStatusCounts": {
+          "200": 305500
+        },
+        "operationCounts": {
+          "cancel": 50000,
+          "peer_maker": 12500,
+          "peer_taker": 12500,
+          "placement": 5000,
+          "portfolio": 50000,
+          "publish": 500,
+          "read_book": 50000,
+          "rest": 50000,
+          "seed_trade": 25000,
+          "session": 50000
+        },
+        "failedOperations": {},
+        "requestLatencyMs": {
+          "samples": 305500,
+          "p50": 16.268146,
+          "p95": 35.786975,
+          "p99": 47.954866,
+          "max": 1051.232767
+        },
+        "distinctSessionCookies": 50000,
+        "peakActiveRequests": 24,
+        "peakActiveSessions": 300,
+        "throughputActiveWindows": {
+          "seconds": 254.732204422,
+          "requestsPerSecond": 1199.299,
+          "completedSessionsPerSecond": 196.285
+        },
+        "throughputIncludingPauses": {
+          "seconds": 275.373509048,
+          "requestsPerSecond": 1109.402,
+          "completedSessionsPerSecond": 181.572
+        }
+      },
+      "databaseAudit": {
+        "cancellations": 50000,
+        "checks": {
+          "all cohort rooms and all participants traded": true,
+          "all community rooms belong to the isolated run": true,
+          "all traders have their portfolio projection": true,
+          "automatic desk buy reservations match its open orders": true,
+          "automatic practice books have no workload traders": true,
+          "both legs of every binary pair have 100 cents of escrow": true,
+          "cohort stayed unsettled and all commands changed its version": true,
+          "complete contiguous UID range with unique session keys": true,
+          "complete pairs issued only for complementary peer buys": true,
+          "complete retained chart contains only single-share fills at 50 or 51": true,
+          "each autonomous room conserves its independent opening allocation": true,
+          "each cancellation references a distinct low bid after the trading wave": true,
+          "each cohort book contains only its original seed ladder": true,
+          "each operation has one committed receipt": true,
+          "each portfolio row maps to one enrolled visitor and room": true,
+          "each trader has the required accepted operations": true,
+          "each visitor acquired exactly one assigned share and holds no reserve": true,
+          "each visitor appears once in its assigned cohort": true,
+          "every committed shared request belongs to an audited cohort": true,
+          "every stored bid has its unique committed command": true,
+          "every tenth enrolled visitor places precisely the prescribed paper line": true,
+          "expected cumulative fills, cancellations and placements": true,
+          "first cohort trader published the corresponding room": true,
+          "fresh isolated database contains exactly the checkpoint sessions": true,
+          "funded wallets equal trading identities": true,
+          "independently counted prints agree with room volume": true,
+          "isolated workload has no unrelated private Los Angeles balances": true,
+          "materialized portfolio equals the authoritative room position": true,
+          "one distinct database wallet per assigned UID": true,
+          "open order owner has a position record": true,
+          "orders are unique positive open quantities at valid prices": true,
+          "owned and reserved shares reconcile to live sell orders": true,
+          "placement allocation and annual premium agree": true,
+          "position belongs to a distinct participating session": true,
+          "private Mesa wallets remain fully funded with zero starting or reserved shares": true,
+          "private command receipts bind a unique actual desk bid and session": true,
+          "request IDs belong to this cohort run": true,
+          "request UID belongs to its room": true,
+          "resting order payload is three shares at one cent": true,
+          "room identity and settlement metadata match its body": true,
+          "seed receives exactly the cash from the 51-cent fills": true,
+          "seed starts with equal pairs and supplies the 51-cent Yes shares": true,
+          "stored cash plus locked collateral equals all opening allocations": true,
+          "trade payload matches assigned side, price and single share": true,
+          "unique contiguous 100-visitor cohorts": true,
+          "wallet cash matches the executed price and all released reservations": true
+        },
+        "cohortRequests": 150500,
+        "cohortRooms": 500,
+        "creditConservation": {
+          "deltaCents": 0,
+          "finalCents": 102150000000,
+          "initialCents": 102150000000,
+          "ledgers": {
+            "autonomous practice": {
+              "collateralCents": 400000000,
+              "deskAvailableCents": 999987754,
+              "deskReservedCents": 12246,
+              "openingCents": 1400000000
+            },
+            "community seed": {
+              "collateralCents": 251250000,
+              "deskAvailableCents": 478025000,
+              "deskReservedCents": 23250000,
+              "openingCents": 750000000
+            },
+            "community visitors": {
+              "availableCents": 49997475000,
+              "openingCents": 50000000000,
+              "reservedCents": 0
+            },
+            "private Mesa": {
+              "availableCents": 50000000000,
+              "openingCents": 50000000000,
+              "reservedCents": 0
+            }
+          }
+        },
+        "databaseSessions": 50000,
+        "expectedSessions": 50000,
+        "failureCounts": {},
+        "ok": true,
+        "peerMatchedShares": 12500,
+        "peerMatchedTrades": 12500,
+        "placements": 5000,
+        "practiceRooms": 1,
+        "runId": "load-dec07",
+        "schema": "lineholt.load-audit.v1",
+        "seedMatchedShares": 25000,
+        "seedMatchedTrades": 25000,
+        "traderSessions": 50000,
+        "uniqueSessions": 50000
+      }
+    },
+    {
+      "targetCumulativeSessions": 100000,
+      "targetAdditionalSessions": 50000,
+      "generatorEvidence": [
+        {
+          "firstUid": 50000,
+          "endUidExclusive": 100000,
+          "distinctNewCookies": 50000,
+          "publishedRooms": 500,
+          "startNs": 1796673027055360420,
+          "endNs": 1796673301615142431,
+          "workers": 32,
+          "roomSize": 100,
+          "roomsInFlight": 4,
+          "generatorFailures": 0,
+          "instrumentedPeakRequests": 32,
+          "instrumentedPeakSessions": 400,
+          "peerTrades": 12500,
+          "seedTrades": 25000,
+          "placementBids": 5000,
+          "fileSha256": {
+            "step.json": "873d5c8173fde9c7ed413f51e04410dc7fddb9cd5964939c257ee0cb1bd00a67",
+            "requests.csv.gz": "0a508d594ae08d0ae73b5000c1d04609ac2921dc959528dec0734f3ee651ed36",
+            "sessions.csv.gz": "f9eeac29e684b7b0ec7066d302d70e65f35812298965e9a01069399cdd91ebb0",
+            "rooms.csv": "0afd0cc144430806b2d0e88fa82c59e09ade669983dbe2b25cced776904b057b"
+          }
+        }
+      ],
+      "auditSha256": "0d1ef3906d55f1006e4d79aa561cfe7e8e472bff8b7381dc623c54406a1f310a",
+      "issues": [],
+      "ok": true,
+      "interval": {
+        "sessionsStarted": 50000,
+        "sessionsCompleted": 50000,
+        "requests": 305500,
+        "successfulRequests": 305500,
+        "failedRequests": 0,
+        "http200": 305500,
+        "httpStatusCounts": {
+          "200": 305500
+        },
+        "operationCounts": {
+          "cancel": 50000,
+          "peer_maker": 12500,
+          "peer_taker": 12500,
+          "placement": 5000,
+          "portfolio": 50000,
+          "publish": 500,
+          "read_book": 50000,
+          "rest": 50000,
+          "seed_trade": 25000,
+          "session": 50000
+        },
+        "failedOperations": {},
+        "requestLatencyMs": {
+          "samples": 305500,
+          "p50": 26.441532,
+          "p95": 49.618864,
+          "p99": 70.877312,
+          "max": 2159.828768
+        },
+        "startNs": 1796673027055360420,
+        "endNs": 1796673301615142431,
+        "peakActiveRequests": 32,
+        "peakActiveSessions": 400,
+        "throughput": {
+          "seconds": 274.559782011,
+          "requestsPerSecond": 1112.69,
+          "completedSessionsPerSecond": 182.11
+        },
+        "databaseDelta": {
+          "uniqueSessions": 50000,
+          "traderSessions": 50000,
+          "peerMatchedTrades": 12500,
+          "peerMatchedShares": 12500,
+          "seedMatchedTrades": 25000,
+          "cancellations": 50000,
+          "placements": 5000
+        }
+      },
+      "cumulative": {
+        "sessionsStarted": 100000,
+        "sessionsCompleted": 100000,
+        "requests": 611000,
+        "successfulRequests": 611000,
+        "failedRequests": 0,
+        "http200": 611000,
+        "httpStatusCounts": {
+          "200": 611000
+        },
+        "operationCounts": {
+          "cancel": 100000,
+          "peer_maker": 25000,
+          "peer_taker": 25000,
+          "placement": 10000,
+          "portfolio": 100000,
+          "publish": 1000,
+          "read_book": 100000,
+          "rest": 100000,
+          "seed_trade": 50000,
+          "session": 100000
+        },
+        "failedOperations": {},
+        "requestLatencyMs": {
+          "samples": 611000,
+          "p50": 20.89076,
+          "p95": 44.61609,
+          "p99": 64.368139,
+          "max": 2159.828768
+        },
+        "distinctSessionCookies": 100000,
+        "peakActiveRequests": 32,
+        "peakActiveSessions": 400,
+        "throughputActiveWindows": {
+          "seconds": 529.291986433,
+          "requestsPerSecond": 1154.372,
+          "completedSessionsPerSecond": 188.932
+        },
+        "throughputIncludingPauses": {
+          "seconds": 568.53438435,
+          "requestsPerSecond": 1074.693,
+          "completedSessionsPerSecond": 175.891
+        }
+      },
+      "databaseAudit": {
+        "cancellations": 100000,
+        "checks": {
+          "all cohort rooms and all participants traded": true,
+          "all community rooms belong to the isolated run": true,
+          "all traders have their portfolio projection": true,
+          "automatic desk buy reservations match its open orders": true,
+          "automatic practice books have no workload traders": true,
+          "both legs of every binary pair have 100 cents of escrow": true,
+          "cohort stayed unsettled and all commands changed its version": true,
+          "complete contiguous UID range with unique session keys": true,
+          "complete pairs issued only for complementary peer buys": true,
+          "complete retained chart contains only single-share fills at 50 or 51": true,
+          "each autonomous room conserves its independent opening allocation": true,
+          "each cancellation references a distinct low bid after the trading wave": true,
+          "each cohort book contains only its original seed ladder": true,
+          "each operation has one committed receipt": true,
+          "each portfolio row maps to one enrolled visitor and room": true,
+          "each trader has the required accepted operations": true,
+          "each visitor acquired exactly one assigned share and holds no reserve": true,
+          "each visitor appears once in its assigned cohort": true,
+          "every committed shared request belongs to an audited cohort": true,
+          "every stored bid has its unique committed command": true,
+          "every tenth enrolled visitor places precisely the prescribed paper line": true,
+          "expected cumulative fills, cancellations and placements": true,
+          "first cohort trader published the corresponding room": true,
+          "fresh isolated database contains exactly the checkpoint sessions": true,
+          "funded wallets equal trading identities": true,
+          "independently counted prints agree with room volume": true,
+          "isolated workload has no unrelated private Los Angeles balances": true,
+          "materialized portfolio equals the authoritative room position": true,
+          "one distinct database wallet per assigned UID": true,
+          "open order owner has a position record": true,
+          "orders are unique positive open quantities at valid prices": true,
+          "owned and reserved shares reconcile to live sell orders": true,
+          "placement allocation and annual premium agree": true,
+          "position belongs to a distinct participating session": true,
+          "private Mesa wallets remain fully funded with zero starting or reserved shares": true,
+          "private command receipts bind a unique actual desk bid and session": true,
+          "request IDs belong to this cohort run": true,
+          "request UID belongs to its room": true,
+          "resting order payload is three shares at one cent": true,
+          "room identity and settlement metadata match its body": true,
+          "seed receives exactly the cash from the 51-cent fills": true,
+          "seed starts with equal pairs and supplies the 51-cent Yes shares": true,
+          "stored cash plus locked collateral equals all opening allocations": true,
+          "trade payload matches assigned side, price and single share": true,
+          "unique contiguous 100-visitor cohorts": true,
+          "wallet cash matches the executed price and all released reservations": true
+        },
+        "cohortRequests": 301000,
+        "cohortRooms": 1000,
+        "creditConservation": {
+          "deltaCents": 0,
+          "finalCents": 202900000000,
+          "initialCents": 202900000000,
+          "ledgers": {
+            "autonomous practice": {
+              "collateralCents": 400000000,
+              "deskAvailableCents": 999987270,
+              "deskReservedCents": 12730,
+              "openingCents": 1400000000
+            },
+            "community seed": {
+              "collateralCents": 502500000,
+              "deskAvailableCents": 956050000,
+              "deskReservedCents": 46500000,
+              "openingCents": 1500000000
+            },
+            "community visitors": {
+              "availableCents": 99994950000,
+              "openingCents": 100000000000,
+              "reservedCents": 0
+            },
+            "private Mesa": {
+              "availableCents": 100000000000,
+              "openingCents": 100000000000,
+              "reservedCents": 0
+            }
+          }
+        },
+        "databaseSessions": 100000,
+        "expectedSessions": 100000,
+        "failureCounts": {},
+        "ok": true,
+        "peerMatchedShares": 25000,
+        "peerMatchedTrades": 25000,
+        "placements": 10000,
+        "practiceRooms": 1,
+        "runId": "load-dec07",
+        "schema": "lineholt.load-audit.v1",
+        "seedMatchedShares": 50000,
+        "seedMatchedTrades": 50000,
+        "traderSessions": 100000,
+        "uniqueSessions": 100000
+      }
+    }
+  ]
+}

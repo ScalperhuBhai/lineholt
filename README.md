@@ -79,13 +79,15 @@ flowchart LR
 
 ## Tested
 
-The original pilot passed **11 Rust tests**, including a deterministic **1,800-operation conservation test**. The public export passes 19 Rust tests, including an independent Los Angeles book and persistence test. Run `cargo test --locked` for the current tests. With Docker running, `python3 tests/smoke.py --restart` exercises the public HTTP API, independently recalculates the archived overlap, and checks state across a restart.
+The original pilot passed **11 Rust tests**, including a deterministic **1,800-operation conservation test**. The measured public build passed 20 Rust tests, including the independent Los Angeles book, persistence and capacity-profile checks. Run `cargo test --locked` for the current tests. With Docker running, `python3 tests/smoke.py --restart` exercises the public HTTP API, independently recalculates the archived overlap, and checks state across a restart.
 
 A fresh public clone passed the trade, broker, settlement and evidence tour on native Linux AMD64. The same tour passed with networking disabled after the build and on an emulated Linux ARM64 image. Nine Solidity tests passed, including 512 fuzz cases. [Verification record](docs/VERIFICATION.md)
 
+**100,000 simulated trading sessions completed 611,000 application requests with zero failures.** Peak concurrency reached 400 active sessions and 32 in-flight HTTP requests. The paper engine recorded 25,000 peer executions, 50,000 seed-desk executions and 10,000 broker bids. Request latency was 44.6 ms at p95. Opening and closing paper credits reconciled to the cent. [Measured ramp, machines and reproduction steps](docs/LOAD-TEST-100K.md) · [Raw summary JSON](docs/load-test-100k-summary.json)
+
 The original **synthetic 100-session load exercise** completed **902/902 requests** with **637 ms p95** latency. That measures an automated pilot workload. It provides no count of human users.
 
-For 100k–1M registered accounts, a **design estimate** of 5% visiting in a peak hour and 12 asset reads each gives about 17–167 reads/s. If 10% of those visitors make two orders, average demand is 0.28–2.8 orders/s. The upper-end tenfold burst target is 28 orders/s. The single-host demo has no measured capacity at that scale. [Assumptions and test plan](docs/ARCHITECTURE.md#capacity-model)
+For 100k–1M registered accounts, a **design estimate** of 5% visiting in a peak hour and 12 asset reads each gives about 17–167 reads/s. If 10% of those visitors make two orders, average demand is 0.28–2.8 orders/s. The upper-end tenfold burst target is 28 orders/s. The measured workload used 1,000 separate books. Capacity for a million registered accounts or a single heavily traded book remains unmeasured. [Assumptions and test plan](docs/ARCHITECTURE.md#capacity-model)
 
 ## Roadmap and team
 
