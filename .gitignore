@@ -1,0 +1,13 @@
+/target/
+/data/
+/artifacts/
+/node_modules/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.log
+__pycache__/
+*.pyc
+.DS_Store

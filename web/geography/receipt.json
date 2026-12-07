@@ -1,0 +1,20 @@
+{
+  "retrieved_utc": "2026-11-28T18:56:40.849828+00:00",
+  "source": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters_YearToDate/FeatureServer/0/query?f=geojson&where=OBJECTID%3D51756+AND+poly_IncidentName%3D%27MESA%27+AND+attr_POOState%3D%27US-CA%27+AND+attr_IncidentTypeCategory%3D%27WF%27&outFields=OBJECTID%2Cpoly_IncidentName%2Cpoly_SourceGlobalID%2Cpoly_GISAcres%2Cpoly_PolygonDateTime%2Cattr_POOState%2Cattr_IncidentTypeCategory&returnGeometry=true&outSR=4326",
+  "http_status": 200,
+  "bytes": 4698,
+  "sha256": "bd4b6589a199e3e5c69a4c545bac316949cc3542fa65a2ca6b90fd83a109911f",
+  "feature_count": 1,
+  "geometry_type": "Polygon",
+  "vertices_including_closure": 134,
+  "polygon_capture_utc": "2026-03-29T23:18:03.578000+00:00",
+  "properties": {
+    "OBJECTID": 51756,
+    "poly_IncidentName": "MESA",
+    "poly_SourceGlobalID": "{739FC0DD-C765-4CE8-BD24-A5D5D5E66F3E}",
+    "poly_GISAcres": 2.1,
+    "poly_PolygonDateTime": 1774826283578,
+    "attr_POOState": "US-CA",
+    "attr_IncidentTypeCategory": "WF"
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101311">
+  <title>Lineholt | Paper exchange</title>
+  <meta name="description" content="A local paper exchange for California wildfire events and a fictional dwelling placement.">
+  <link rel="icon" href="./assets/lineholt-ridge.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="#market" aria-label="Lineholt featured market"><img src="./assets/lineholt-ridge.svg" width="35" height="35" alt="">Lineholt</a>
+      <nav class="navigation" aria-label="Exchange">
+        <a href="#market" data-nav="market">Trading</a>
+        <a href="#placement" data-nav="placement">Broker placement</a>
+        <a href="#evidence" data-nav="evidence">Evidence</a>
+        <a href="#events" data-nav="events">Event catalog</a>
+      </nav>
+      <div class="mast-tools"><button id="theme" type="button" aria-label="Use light theme" title="Use light theme">◐</button><a href="#create" class="outlined">Create event</a></div>
+    </div>
+  </header>
+  <div class="notice"><strong>Paper demo</strong><span>Worthless practice credits. Fictional placement. No real money or insurance bound.</span></div>
+  <div id="connection" role="status"></div>
+  <main id="workspace" tabindex="-1"><section class="loading"><h1>Los Angeles wildfire</h1><p>Opening the local paper exchange…</p></section></main>
+  <footer><span>Lineholt · Local paper exchange</span><button type="button" data-act="about">Settlement roadmap</button></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript><p>Enable JavaScript to place paper orders and verify the archive.</p></noscript>
+</body>
+</html>

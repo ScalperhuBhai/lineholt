@@ -1,0 +1,38 @@
+{
+  "market": "Mesa zone wildfire overlap",
+  "windowStart": "2026-03-29T00:00:00Z",
+  "windowEndExclusive": "2026-03-30T00:00:00Z",
+  "thresholdHa": 1,
+  "calculationCrs": "EPSG:3310",
+  "singleRecordOverlapM2": 9014.3,
+  "singleRecordOverlapHa": 0.9014,
+  "singleRecordMeetsThreshold": false,
+  "zoneAreaHa": 81.584,
+  "zoneSha256": "d00810a3089b122b81a31d6520cd3787389f7b2c09215bd5d61007d4384dc774",
+  "perimeterSha256": "bd4b6589a199e3e5c69a4c545bac316949cc3542fa65a2ca6b90fd83a109911f",
+  "snapshotRetrieval": "2026-11-28T18:56:40Z",
+  "recordCapture": "2026-03-29T23:18:03Z",
+  "archiveWindowCoverage": "incomplete",
+  "archiveDisposition": "void",
+  "archiveNote": "The single archived polygon lies entirely inside the frozen zone. It is below one hectare. The archive lacks a complete observation log for the event window. It supports no final Yes or No for the full day.",
+  "scenarioPayoutCreditsPerShare": {
+    "yes": {
+      "yes": 1,
+      "no": 0
+    },
+    "no": {
+      "yes": 0,
+      "no": 1
+    },
+    "void": {
+      "yes": 0.5,
+      "no": 0.5
+    }
+  },
+  "referenceLinks": {
+    "NIFC": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters_YearToDate/FeatureServer/0",
+    "elevation": "https://www.usgs.gov/3d-elevation-program/about-3dep-products-services",
+    "imagery": "https://www.usgs.gov/national-map-supporting-themes",
+    "roads": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/8"
+  }
+}

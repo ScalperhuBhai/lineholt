@@ -1,0 +1,20 @@
+services:
+  lineholt:
+    build: .
+    image: lineholt-paper:review
+    pull_policy: never
+    ports:
+      - "8080:8080"
+    environment:
+      LINEHOLT_ORIGIN: ${LINEHOLT_ORIGIN:-http://localhost:8080}
+    volumes:
+      - review-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  review-data:

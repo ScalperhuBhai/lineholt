@@ -1,0 +1,286 @@
+use crate::engine::{Action, Terminal};
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+use axum::Json;
+use rand::rngs::OsRng;
+use rand::RngCore;
+use sha2::{Digest, Sha256};
+use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
+use sqlx::SqlitePool;
+use std::path::Path;
+use std::time::Duration;
+
+pub const SESSION_SECONDS: i64 = 7 * 24 * 60 * 60;
+const MAX_SESSIONS: i64 = 2_000;
+const MAX_CREATIONS_PER_MINUTE: i64 = 120;
+const MAX_REQUESTS: i64 = 256;
+const MAX_ACTIONS_PER_MINUTE: i64 = 60;
+
+#[derive(Debug)]
+pub struct Error(pub StatusCode, pub &'static str);
+impl IntoResponse for Error {
+    fn into_response(self) -> Response {
+        (self.0, Json(serde_json::json!({"error": self.1}))).into_response()
+    }
+}
+impl From<sqlx::Error> for Error {
+    fn from(e: sqlx::Error) -> Self {
+        eprintln!("Paper database error: {e}");
+        Self(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Paper session storage is temporarily unavailable.",
+        )
+    }
+}
+pub const UNAUTHORIZED: Error = Error(
+    StatusCode::UNAUTHORIZED,
+    "Start or resume your paper session.",
+);
+pub(crate) fn storage_error(e: serde_json::Error) -> Error {
+    eprintln!("Paper state format error: {e}");
+    Error(
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "Could not read the saved paper workspace.",
+    )
+}
+
+pub async fn open(path: &Path) -> Result<SqlitePool, sqlx::Error> {
+    let options = SqliteConnectOptions::new()
+        .filename(path)
+        .create_if_missing(true)
+        .journal_mode(SqliteJournalMode::Wal)
+        .foreign_keys(true)
+        .synchronous(SqliteSynchronous::Normal)
+        .busy_timeout(Duration::from_secs(4))
+        .pragma("journal_size_limit", "8388608")
+        .pragma("max_page_count", "65536");
+    let db = SqlitePoolOptions::new()
+        .max_connections(3)
+        .acquire_timeout(Duration::from_secs(5))
+        .connect_with(options)
+        .await?;
+    sqlx::raw_sql(
+        "CREATE TABLE IF NOT EXISTS sessions(
+        id BLOB PRIMARY KEY, created INTEGER NOT NULL, expires INTEGER NOT NULL, state TEXT NOT NULL
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS sessions_created ON sessions(created);
+      CREATE INDEX IF NOT EXISTS sessions_expire ON sessions(expires);
+      CREATE TABLE IF NOT EXISTS actions(
+        session_id BLOB NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+        request_id TEXT NOT NULL, digest BLOB NOT NULL, at INTEGER NOT NULL,
+        PRIMARY KEY(session_id, request_id)
+      ) WITHOUT ROWID;",
+    )
+    .execute(&db)
+    .await?;
+    crate::community::init(&db).await?;
+    crate::practice::init(&db).await?;
+    Ok(db)
+}
+
+pub(crate) fn key(token: &str) -> Vec<u8> {
+    Sha256::digest(token.as_bytes()).to_vec()
+}
+pub fn valid_token(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+pub async fn read(db: &SqlitePool, token: &str, now: i64) -> Result<Terminal, Error> {
+    let saved: Option<String> =
+        sqlx::query_scalar("SELECT state FROM sessions WHERE id=? AND expires>?")
+            .bind(key(token))
+            .bind(now)
+            .fetch_optional(db)
+            .await?;
+    serde_json::from_str(&saved.ok_or(UNAUTHORIZED)?).map_err(storage_error)
+}
+
+pub async fn resume(
+    db: &SqlitePool,
+    token: Option<&str>,
+    now: i64,
+) -> Result<(Terminal, Option<String>), Error> {
+    if let Some(t) = token {
+        match read(db, t, now).await {
+            Ok(state) => return Ok((state, None)),
+            Err(Error(StatusCode::UNAUTHORIZED, _)) => {}
+            Err(e) => return Err(e),
+        }
+    }
+    let mut tx = db.begin_with("BEGIN IMMEDIATE").await?;
+    sqlx::query("DELETE FROM sessions WHERE expires<=?")
+        .bind(now)
+        .execute(&mut *tx)
+        .await?;
+    let (count, recent): (i64, i64) = sqlx::query_as(
+        "SELECT (SELECT count(*) FROM sessions), (SELECT count(*) FROM sessions WHERE created>?)",
+    )
+    .bind(now - 60)
+    .fetch_one(&mut *tx)
+    .await?;
+    if count >= MAX_SESSIONS || recent >= MAX_CREATIONS_PER_MINUTE {
+        return Err(Error(
+            StatusCode::TOO_MANY_REQUESTS,
+            "The paper demo is at capacity. Please return later.",
+        ));
+    }
+    let mut entropy = [0u8; 32];
+    OsRng.try_fill_bytes(&mut entropy).map_err(|_| {
+        Error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Could not start a secure paper session.",
+        )
+    })?;
+    let token = hex::encode(entropy);
+    let state = Terminal::new();
+    sqlx::query("INSERT INTO sessions(id,created,expires,state) VALUES(?,?,?,?)")
+        .bind(key(&token))
+        .bind(now)
+        .bind(now + SESSION_SECONDS)
+        .bind(serde_json::to_string(&state).map_err(storage_error)?)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    Ok((state, Some(token)))
+}
+
+#[derive(Clone, Copy)]
+pub enum BookKind {
+    Mesa,
+    Featured,
+}
+impl BookKind {
+    pub fn select(self) -> &'static str {
+        match self {
+            Self::Mesa => "SELECT state FROM sessions WHERE id=? AND expires>?",
+            Self::Featured => {
+                "SELECT coalesce(f.state,t.state) FROM sessions s
+                JOIN featured_template t ON t.id='la-wildfire'
+                LEFT JOIN featured_accounts f ON f.session_id=s.id WHERE s.id=? AND s.expires>?"
+            }
+        }
+    }
+    fn update(self) -> &'static str {
+        match self {
+            Self::Mesa => "UPDATE sessions SET state=? WHERE id=?",
+            Self::Featured => {
+                "INSERT INTO featured_accounts(state,session_id) VALUES(?,?)
+                ON CONFLICT(session_id) DO UPDATE SET state=excluded.state"
+            }
+        }
+    }
+}
+pub async fn apply(
+    db: &SqlitePool,
+    token: &str,
+    request_id: &str,
+    action: &Action,
+    expected_version: Option<i64>,
+    now: i64,
+) -> Result<Terminal, Error> {
+    apply_to(
+        db,
+        BookKind::Mesa,
+        token,
+        request_id,
+        action,
+        expected_version,
+        now,
+    )
+    .await
+}
+pub async fn apply_to(
+    db: &SqlitePool,
+    book: BookKind,
+    token: &str,
+    request_id: &str,
+    action: &Action,
+    expected_version: Option<i64>,
+    now: i64,
+) -> Result<Terminal, Error> {
+    if request_id.is_empty()
+        || request_id.len() > 80
+        || !request_id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return Err(Error(
+            StatusCode::BAD_REQUEST,
+            "Provide a valid unique request ID.",
+        ));
+    }
+    let id = key(token);
+    let scope = match book {
+        BookKind::Mesa => "mesa",
+        BookKind::Featured => "featured",
+    };
+    let digest =
+        Sha256::digest(serde_json::to_vec(&(scope, action)).map_err(storage_error)?).to_vec();
+    let mut tx = db.begin_with("BEGIN IMMEDIATE").await?;
+    let saved: Option<String> = sqlx::query_scalar(book.select())
+        .bind(&id)
+        .bind(now)
+        .fetch_optional(&mut *tx)
+        .await?;
+    let mut state: Terminal =
+        serde_json::from_str(&saved.ok_or(UNAUTHORIZED)?).map_err(storage_error)?;
+    let previous: Option<Vec<u8>> =
+        sqlx::query_scalar("SELECT digest FROM actions WHERE session_id=? AND request_id=?")
+            .bind(&id)
+            .bind(request_id)
+            .fetch_optional(&mut *tx)
+            .await?;
+    if let Some(d) = previous {
+        if d != digest {
+            return Err(Error(
+                StatusCode::CONFLICT,
+                "That request ID already belongs to another action.",
+            ));
+        }
+        tx.commit().await?;
+        return Ok(state);
+    }
+    if expected_version.is_some_and(|v| v != state.version) {
+        return Err(Error(
+            StatusCode::CONFLICT,
+            "Your paper workspace has changed. Refresh it and review this action again.",
+        ));
+    }
+    let (count, recent): (i64, i64) = sqlx::query_as(
+        "SELECT count(*),count(CASE WHEN at>? THEN 1 END) FROM actions WHERE session_id=?",
+    )
+    .bind(now - 60)
+    .bind(&id)
+    .fetch_one(&mut *tx)
+    .await?;
+    if count >= MAX_REQUESTS {
+        return Err(Error(
+            StatusCode::TOO_MANY_REQUESTS,
+            "This workspace reached its weekly paper action limit.",
+        ));
+    }
+    if recent >= MAX_ACTIONS_PER_MINUTE {
+        return Err(Error(
+            StatusCode::TOO_MANY_REQUESTS,
+            "Please wait a minute before another paper action.",
+        ));
+    }
+
+    state
+        .apply(action, now)
+        .map_err(|msg| Error(StatusCode::UNPROCESSABLE_ENTITY, msg))?;
+    sqlx::query(book.update())
+        .bind(serde_json::to_string(&state).map_err(storage_error)?)
+        .bind(&id)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query("INSERT INTO actions(session_id,request_id,digest,at) VALUES(?,?,?,?)")
+        .bind(&id)
+        .bind(request_id)
+        .bind(digest)
+        .bind(now)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    Ok(state)
+}

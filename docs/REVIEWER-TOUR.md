@@ -1,0 +1,31 @@
+# Three-minute reviewer tour
+
+Start `docker compose up` in the repository. After the first build, open [localhost:8080](http://localhost:8080). Each browser profile has its own LA rehearsal. A new private browsing session is convenient for repeating the first trade.
+
+## 1. Trade the Los Angeles rehearsal
+
+Open [Trading](http://localhost:8080/#market). Select **Buy**, **Yes**, a limit of **42¢** and **100 shares**. Review and confirm. A fresh seed book sells 80 shares for 33.60 paper credits. At your 42¢ limit, 20 shares remain in the order list and reserve 8.40 credits. Cancel the remainder, then select **Sell**, **Yes**, **40¢**, **10 shares**, review and confirm. You have 70 Yes shares. A refresh retains them.
+
+Select **Review settlement**. Inspect the rule and choose a paper observation. A Yes rehearsal pays 70 paper credits on those remaining shares. The featured Los Angeles observations are fictional. They do not use the historical Mesa perimeter.
+
+## 2. Complete the fictional placement
+
+Open [Broker placement](http://localhost:8080/#placement). Read the initial $200,000 and $500,000 desk indications. Enter **300000** for your line and **3.50** for its annual percentage rate. Review and confirm. The screen should show **$1,000,000 fully indicated** and **$32,500 annual premium**. Withdrawing your line reopens the $300,000 gap.
+
+## 3. Verify the historical evidence and settle Void
+
+If you want to see a credit payout, first open the [Mesa trading replay](http://localhost:8080/#mesa) and buy ten Yes shares at 42¢. Then open [Evidence](http://localhost:8080/#evidence). Inspect the frozen zone, archived WFIGS perimeter, capture timestamp and digests. Run the verification control. The included polygon covers 9,014.30 square metres within the zone, below the one-hectare trigger. Incomplete observations for the rest of the window make Void the evidence-supported outcome. Apply it to the historical replay. Ten shares return five paper credits. [Archived perimeter](../web/geography/perimeter.geojson) · [Source receipt](../web/geography/receipt.json)
+
+## 4. Publish a new event
+
+Open [Create event](http://localhost:8080/#create). Choose a new question, a future close time, an evidence source and an unambiguous Yes rule. For an offline example, use the bundled evidence path supplied by the form or enter `/geography/evidence.json`. Confirm publication and open the event in the catalog. A second browser session can inspect the new shared market without access to your private LA book.
+
+## Repeat the automated tour
+
+Keep the local Docker server running. From the checkout run:
+
+```sh
+python3 tests/smoke.py --restart
+```
+
+The smoke test creates synthetic sessions, exercises the public API, verifies source hashes and checks that balances, settlement and ownership survive a container restart. To start over with an empty named volume, run `docker compose down -v`. The next `docker compose up` seeds fresh data.

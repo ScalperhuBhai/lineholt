@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+exec 3<>"/dev/tcp/localhost/${LINEHOLT_PORT:-8080}"
+printf 'GET /healthz HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+IFS= read -r status <&3
+[[ "$status" == HTTP/*" 200 "* ]]

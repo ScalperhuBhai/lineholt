@@ -1,0 +1,33 @@
+LINEHOLT / MESA ZONE
+Geographic evidence for the paper trading terminal
+Compiled 28 November 2026. All dates below are UTC.
+
+Event window
+29 March 2026 00:00 to 30 March 2026 00:00 (end excluded).
+Rule for the demonstration: Did at least one qualifying published California wildfire perimeter overlap at least one hectare of the frozen study zone during the window?
+The zone is an illustrative rectangle. Its boundary is not a parcel, emergency notice or official fire-management boundary.
+
+Zone and overlap
+Zone file: zone.geojson. Its WGS 84 bounds are [-117.187, 34.412, -117.177, 34.420].
+Zone area: 81.584 hectares. Captured polygon overlap: 0.9014 hectares (9,014.30 square metres).
+Each vertex of the archived polygon lies strictly inside the rectangle. Transform longitude/latitude coordinates from WGS 84 to NAD83 / California Albers (EPSG:3310) before computing planar area. The overlap therefore equals the area of that simple polygon. The source's separately reported GIS acreage is 2.1.
+The single record falls below one hectare. There is no complete archive of observations for this event window. The evidence-based full-window disposition in this demo is Void. Yes, No and Void buttons in the terminal allow the visitor to rehearse each payout independently.
+
+Fire feature
+NIFC WFIGS Interagency Fire Perimeters Year to Date, layer 0, California wildfire MESA, OBJECTID 51756. Polygon capture 29 March 2026 23:18:03.578. Local retrieval 28 November 2026 18:56:40.849828. See receipt.json for the exact source query, response metadata and SHA-256 digest. See perimeter.geojson for the archived 4,698 response bytes. The source can revise or retire that public feature.
+Source layer: https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters_YearToDate/FeatureServer/0
+Use constraints, completeness and time definitions: https://www.arcgis.com/sharing/rest/content/items/7c81ab78d8464e5c9771e49b64e834e9/info/metadata/metadata.xml?format=default&output=html
+
+Terrain
+USGS 3D Elevation Program. Offline shaded relief uses raster function "Hillshade Multidirectional". Background hypsometric tint and 20-metre contours use the unrendered bare-earth raster. All imagery was exported in Web Mercator (EPSG:3857). The fixed map envelope is [-13046440.570137383, 4083564.6481160927, -13042840.570137383, 4085964.6481160927]. Hillshade is 1440 x 960 pixels. Elevation sampling is 480 x 320. The screen scale is approximate ground distance at 34.41575 degrees north.
+USGS product information and public-domain source: https://www.usgs.gov/3d-elevation-program/about-3dep-products-services
+Raster service: https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer
+
+Aerial
+USDA National Agriculture Imagery Program via USGS The National Map. Local aerial imagery uses the same map envelope. Imagery is for location context. Its acquisition date in this particular frame was not verified. The imagery is not evidence of the March 2026 event.
+Source and public-domain usage: https://www.usgs.gov/national-map-supporting-themes
+Map service: https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer
+
+Roads
+U.S. Census Bureau TIGERweb Transportation layer 8, Local Roads, service vintage 1 January 2026. The file cartography.json contains road segments that intersect the map envelope, expressed in the projected map grid. The road labels use the source's NAME values.
+Source: https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/8
