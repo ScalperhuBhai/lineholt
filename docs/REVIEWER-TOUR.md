@@ -16,6 +16,8 @@ Open [Broker placement](http://localhost:8080/#placement). Read the initial $200
 
 If you want to see a credit payout, first open the [Mesa trading replay](http://localhost:8080/#mesa) and buy ten Yes shares at 42¢. Then open [Evidence](http://localhost:8080/#evidence). Inspect the frozen zone, archived WFIGS perimeter, capture timestamp and digests. Run the verification control. The included polygon covers 9,014.30 square metres within the zone, below the one-hectare trigger. Incomplete observations for the rest of the window make Void the evidence-supported outcome. Apply it to the historical replay. Ten shares return five paper credits. [Archived perimeter](../web/geography/perimeter.geojson) · [Source receipt](../web/geography/receipt.json)
 
+Two captured sessions have public testnet receipts. Open a transaction, then run the read-only Python check in the README to compare its recorded fields with the exact archived bytes. Your own sessions stay local. [Check the published Mesa and Los Angeles receipts](../README.md#live-on-arbitrum-sepolia)
+
 ## 4. Publish a new event
 
 Open [Create event](http://localhost:8080/#create). Choose a new question, a future close time, an evidence source and an unambiguous Yes rule. For an offline example, use the bundled evidence path supplied by the form or enter `/geography/evidence.json`. Confirm publication and open the event in the catalog. A second browser session can inspect the new shared market without access to your private LA book.

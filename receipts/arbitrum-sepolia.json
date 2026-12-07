@@ -1,0 +1,30 @@
+{
+  "chainId": 421614,
+  "contractAddress": "0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F",
+  "deployer": "0xF1B7055D04Fa3D9244e3e823ff9c0404fB32d858",
+  "recorder": "0xa14f2f5Cf10AaB2AeC16CEA201f35FF83bcb6e0B",
+  "deploymentTransaction": "0x3834d39f2b9a4ac626fcddac3471736d01eaec9eab258e78fa4fb58ecf47e926",
+  "deploymentBlock": 335826009,
+  "receipts": [
+    {
+      "case": "mesa-void",
+      "marketId": "0xd8d6efdb38846389769015d6d31cbf6aeca2077b8c4a2788432b0479811526fb",
+      "outcome": "Void",
+      "transactionHash": "0xb63fd8e271f0025f362377b407a3a6fb5fc22d4a02966c515cebb95898fbbafa",
+      "blockNumber": 335826438
+    },
+    {
+      "case": "los-angeles-yes",
+      "marketId": "0xa8960f185151c43f0d77eddf77c1de1adfb69560d00cb506af5daa1b436d15bf",
+      "outcome": "Yes",
+      "transactionHash": "0x496d295dc74fcc7e3ba25bea85e314860f3b9c94f821e4515de9418a553b732c",
+      "blockNumber": 335826450
+    }
+  ],
+  "verifiedSource": {
+    "provider": "Sourcify",
+    "creationMatch": "exact_match",
+    "runtimeMatch": "exact_match",
+    "url": "https://repo.sourcify.dev/421614/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F"
+  }
+}

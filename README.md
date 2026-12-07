@@ -43,11 +43,24 @@ After updating an existing checkout, use `docker compose up --build` to rebuild 
 
 **Mapped event markets.** A trader buys or sells an outcome under a published rule. A real archived NIFC WFIGS record supplies the Mesa footprint. The terminal ships the geometry, observation timestamp, source receipt and digests. Los Angeles is a separate fictional rehearsal so each reviewer gets a fresh book and can choose a settlement. [Product scope](docs/PRD.md) · [Archived receipt](web/geography/receipt.json)
 
-## Why Arbitrum and Robinhood Chain
+## Live on Arbitrum Sepolia
 
-The planned receipt would let a third party check which rule, archived evidence digest and disposition were recorded. A receipt can identify the source bytes. Independent reviewers still need to judge whether observations covered the event window.
+Two paper settlements are recorded on **Arbitrum Sepolia (testnet), chain ID 421614**. The contract stores the outcome, zone and perimeter digests, evidence digest, and settlement time under a unique market ID. Sourcify found an exact match for both the creation and runtime bytecode. [Contract on Arbiscan](https://sepolia.arbiscan.io/address/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F) · [Deployment transaction](https://sepolia.arbiscan.io/tx/0x3834d39f2b9a4ac626fcddac3471736d01eaec9eab258e78fa4fb58ecf47e926) · [Verified Solidity source](https://repo.sourcify.dev/421614/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F)
 
-**Arbitrum settlement receipts: next (roadmap step 6), Arbitrum Sepolia first, then Arbitrum One; Robinhood Chain (Arbitrum Orbit) next with the same contracts.** Nothing is deployed on chain yet. The Docker demo uses SQLite and works without an RPC endpoint.
+**Contract** `0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F`
+
+| Paper settlement | Evidence committed | Transaction |
+| --- | --- | --- |
+| Mesa historical replay · **Void** | One archived WFIGS perimeter overlapped 0.9014 ha. The rest of the observation window is incomplete. [Evidence](receipts/mesa-void/evidence.json) | [View Mesa receipt](https://sepolia.arbiscan.io/tx/0xb63fd8e271f0025f362377b407a3a6fb5fc22d4a02966c515cebb95898fbbafa) |
+| Los Angeles fictional rehearsal · **Yes** | The selected scenario specified 120 acres against a 100-acre threshold. Two availability records document the missing geometry. [Evidence](receipts/los-angeles-yes/evidence.json) | [View Los Angeles receipt](https://sepolia.arbiscan.io/tx/0x496d295dc74fcc7e3ba25bea85e314860f3b9c94f821e4515de9418a553b732c) |
+
+Run this from the checkout to hash the evidence, reconcile both paper payouts and compare every stored field against the published receipts. It requires Python 3 and a network connection. No wallet or key is needed. For the offline evidence check, run `python3 tests/verify_receipts.py` alone.
+
+```sh
+python3 tests/verify_receipts.py --rpc-url https://sepolia-rollup.arbitrum.io/rpc --contract 0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F
+```
+
+The Docker terminal settles each new practice session locally. Publishing the two captured sessions was a separate recorder action. The receipt gives independent reviewers a fixed record to compare with the evidence. A complete observation history and independent review are still needed for broader use. Arbitrum One and Robinhood Chain (Arbitrum Orbit) are future targets. [Receipt format and bytes](receipts/README.md) · [Machine-readable deployment](receipts/arbitrum-sepolia.json)
 
 ## Architecture
 
@@ -57,7 +70,9 @@ flowchart LR
   Engine --> DB[("SQLite · balances, books, bids")]
   Bundle["Archived WFIGS polygon + fixed zone"] --> Verify["Local hash and overlap checks"]
   Verify --> Browser
-  Verify -. planned .-> Receipt["Step 6 · receipt contract"]
+  Engine --> Capture["Two captured paper settlements"]
+  Verify --> Capture
+  Capture -. recorder publishes .-> Receipt["Arbitrum Sepolia · receipt registry"]
 ```
 
 [Architecture and API](docs/ARCHITECTURE.md) · [Practice engine](docs/PRACTICE-ENGINE.md)
@@ -65,6 +80,8 @@ flowchart LR
 ## Tested
 
 The original pilot passed **11 Rust tests**, including a deterministic **1,800-operation conservation test**. The public export passes 19 Rust tests, including an independent Los Angeles book and persistence test. Run `cargo test --locked` for the current tests. With Docker running, `python3 tests/smoke.py --restart` exercises the public HTTP API, independently recalculates the archived overlap, and checks state across a restart.
+
+A fresh public clone passed the trade, broker, settlement and evidence tour on native Linux AMD64. The same tour passed with networking disabled after the build and on an emulated Linux ARM64 image. Nine Solidity tests passed, including 512 fuzz cases. [Verification record](docs/VERIFICATION.md)
 
 The original **synthetic 100-session load exercise** completed **902/902 requests** with **637 ms p95** latency. That measures an automated pilot workload. It provides no count of human users.
 
@@ -79,7 +96,7 @@ For 100k–1M registered accounts, a **design estimate** of 5% visiting in a pea
 | 3 | Desktop and mobile terminal with a seeded book and archived map | Done |
 | 4 | Working public paper pilot | Done |
 | 5 | Broker validation on 20 cases with two independent desks | Planned |
-| 6 | Independent evidence replay and Arbitrum settlement receipts | Planned |
+| 6 | Independent evidence replay and Arbitrum settlement receipts | Two Sepolia receipts live. Full observation history and independent review pending. |
 | 7 | Licensed counterparties, committed capital and funded products | Planned |
 
 **Team:** Shreshtha Kumar, Yash Kumar. **Contact:** labs@vixitai.com. [Roadmap and acceptance criteria](docs/ROADMAP.md)

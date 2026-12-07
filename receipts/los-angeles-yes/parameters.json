@@ -1,0 +1,8 @@
+{
+  "evidenceSha256": "0x273253d63821922f91dab337a7efc24ad45a7d1d8c5bae589a64afc2e6d9853d",
+  "marketId": "0xa8960f185151c43f0d77eddf77c1de1adfb69560d00cb506af5daa1b436d15bf",
+  "outcome": 0,
+  "perimeterSha256": "0x5ed2b27adc63c0001f4388f93b329d81f57388b29ab381309f03eead4dcaccc8",
+  "settledAt": 1796670516,
+  "zoneSha256": "0x4a10f578984f7b506f66d954f6e756c28aa9c61a762fad7da41f796cdac66b3c"
+}

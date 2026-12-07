@@ -261,7 +261,13 @@ document.addEventListener('click',e=>{
   if(act==='close'){if(!sending)dialog.close();return;}
   if(act==='reconnect'){sessionPromise=null;load();return;}
   if(act==='about'){
-    show('Settlement roadmap','<p>Matching and settlement run in Rust and SQLite on this instance. Nothing is deployed on chain.</p><p>Arbitrum settlement receipts: next (roadmap step 6), Arbitrum Sepolia first, then Arbitrum One; Robinhood Chain (Arbitrum Orbit) next with the same contracts.</p>');return;
+    show('Testnet settlement receipts', `
+      <p>Two published paper settlements have receipts on Arbitrum Sepolia (testnet). Each receipt records the outcome, settlement time and evidence hashes.</p>
+      <p><a href="https://sepolia.arbiscan.io/tx/0xb63fd8e271f0025f362377b407a3a6fb5fc22d4a02966c515cebb95898fbbafa" target="_blank" rel="noopener noreferrer">Mesa wildfire · Void receipt</a><br>The archive covers only part of the observation window.</p>
+      <p><a href="https://sepolia.arbiscan.io/tx/0x496d295dc74fcc7e3ba25bea85e314860f3b9c94f821e4515de9418a553b732c" target="_blank" rel="noopener noreferrer">Los Angeles wildfire · Yes receipt</a><br>A synthetic observation of 120 acres exceeded the 100-acre exercise threshold.</p>
+      <p>Your own paper trades and settlements stay in this instance’s SQLite database and work offline.</p>
+      <a href="https://sepolia.arbiscan.io/address/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F" target="_blank" rel="noopener noreferrer">View the receipt contract on Arbiscan</a>`);
+    return;
   }
   if(!model||sending)return;
   if(act==='confirm'){send();return;}

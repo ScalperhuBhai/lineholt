@@ -31,4 +31,4 @@ Before raising the cap, benchmark queue age, tail latency, retries, saturation, 
 
 ## Settlement receipts
 
-Step 6 would commit a versioned rule, source digest, observation window, result and evidence reference. Independent tools could compare the retrieved bytes to that receipt. The chain cannot supply missing observations. [Roadmap](ROADMAP.md)
+The Docker app writes settlements to its local SQLite ledger and operates offline. For each of the two published captures, an operator collected the actual engine response and source bytes, calculated their SHA-256 digests and submitted the resulting tuple to the Arbitrum Sepolia registry. The recorder address is fixed at deployment. Each market ID accepts one tuple. A separate verifier can retrieve it, hash the evidence and reconcile the payout without access to the recorder. The archived Mesa observation covers part of the window. The Los Angeles fixture supplies a scenario and explicit geometry availability records. [Registry source](../contracts/src/LineholtReceipts.sol) · [Reproduce the receipt checks](../receipts/README.md)

@@ -1,0 +1,50 @@
+{
+  "case": "mesa-archive",
+  "filesSha256": {
+    "engine-settlement.json": "ab45c3f2a530c0cf93ea91e11db9bf8840a1ebe2f73108bda7ce574b6a9f6783",
+    "web/geography/evidence.json": "443b4d760edcde55ba67d072efeaf31846ee3bfbb7256688b7e9c88fcaa57e37",
+    "web/geography/perimeter.geojson": "bd4b6589a199e3e5c69a4c545bac316949cc3542fa65a2ca6b90fd83a109911f",
+    "web/geography/receipt.json": "d9ebc60cb6b899aa2570dc822f810c6e1a97d8186d1097309cd3db84c60a1051",
+    "web/geography/zone.geojson": "d00810a3089b122b81a31d6520cd3787389f7b2c09215bd5d61007d4384dc774"
+  },
+  "geometryPolicy": "archived-geojson",
+  "marketLabel": "lineholt:paper:v1:mesa-archive:1796670516:fe7b8da777c3419a8d3b40f84b3fcde9",
+  "observation": {
+    "actionEndpoint": "/api/action",
+    "buyRequest": {
+      "expectedVersion": 1,
+      "outcome": "yes",
+      "price": 42,
+      "quantity": 10,
+      "requestId": "5b9d3d241a8d494cae4d0bc241e4936b",
+      "side": "buy",
+      "type": "order"
+    },
+    "confirmation": "Subsequent GET returned the same decoded settlement response.",
+    "initialVersion": 1,
+    "observedAtUtc": "2026-12-07T19:08:36.894Z",
+    "paperEngineCommit": "b71dd087e86cb3498a570afda0972aad6aa401a7",
+    "preSettlementAccount": {
+      "available": 999580,
+      "positions": {
+        "no": 0,
+        "yes": 10
+      },
+      "reserved": 0,
+      "reservedPositions": {
+        "no": 0,
+        "yes": 0
+      }
+    },
+    "replayRequest": {
+      "expectedVersion": 2,
+      "requestId": "fe7b8da777c3419a8d3b40f84b3fcde9",
+      "result": "void",
+      "type": "replay"
+    },
+    "settledAt": 1796670516,
+    "stateEndpoint": "/api/state"
+  },
+  "outcome": "void",
+  "schema": "lineholt.paper-receipt.v1"
+}

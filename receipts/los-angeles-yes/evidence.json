@@ -1,0 +1,49 @@
+{
+  "case": "la-wildfire",
+  "filesSha256": {
+    "engine-settlement.json": "7209098da00d27d89008344e06445f34e026e2c2eb87287d643cb5c2b0ddb609",
+    "perimeter-availability.json": "5ed2b27adc63c0001f4388f93b329d81f57388b29ab381309f03eead4dcaccc8",
+    "rules.json": "f8241de38e2b0fb57bdae23f8df1dbbfdc364eb2e5d38c4f48bf39d4e630516d",
+    "zone-availability.json": "4a10f578984f7b506f66d954f6e756c28aa9c61a762fad7da41f796cdac66b3c"
+  },
+  "geometryPolicy": "fictional-no-geometry",
+  "marketLabel": "lineholt:paper:v1:la-wildfire:1796670516:98c5fc32426e49a6a4b809c824515964",
+  "observation": {
+    "actionEndpoint": "/api/featured/action",
+    "buyRequest": {
+      "expectedVersion": 1,
+      "outcome": "yes",
+      "price": 42,
+      "quantity": 10,
+      "requestId": "afc0f348269b4e06aa7871268f0b34a7",
+      "side": "buy",
+      "type": "order"
+    },
+    "confirmation": "Subsequent GET returned the same decoded settlement response.",
+    "initialVersion": 1,
+    "observedAtUtc": "2026-12-07T19:08:36.915Z",
+    "paperEngineCommit": "b71dd087e86cb3498a570afda0972aad6aa401a7",
+    "preSettlementAccount": {
+      "available": 999580,
+      "positions": {
+        "no": 0,
+        "yes": 10
+      },
+      "reserved": 0,
+      "reservedPositions": {
+        "no": 0,
+        "yes": 0
+      }
+    },
+    "replayRequest": {
+      "expectedVersion": 2,
+      "requestId": "98c5fc32426e49a6a4b809c824515964",
+      "result": "yes",
+      "type": "replay"
+    },
+    "settledAt": 1796670516,
+    "stateEndpoint": "/api/featured"
+  },
+  "outcome": "yes",
+  "schema": "lineholt.paper-receipt.v1"
+}

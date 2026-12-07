@@ -1,0 +1,7 @@
+{
+  "market": "la-wildfire",
+  "meaning": "The fictional exercise specifies a scalar acreage and supplies no geometry for this role.",
+  "role": "perimeter",
+  "schema": "lineholt.geometry-availability.v1",
+  "status": "not-supplied"
+}
