@@ -40,7 +40,7 @@ export function marketView(state, screen, draft, chartMode, blotter) {
     <div class="terminal-grid">
       <section class="panel plot-panel"><div class="panel-head"><h2>Market chart</h2>${tabs([['depth','Depth'],['price','Price']],chartMode,'chart','Chart view')}</div>
       <div class="chart-key"><b>${title(draft.outcome)} ${chartMode==='depth'?'market depth':'execution prices'}</b>${chartMode==='depth'?'<span class="green">● Bids</span><span class="red">● Asks</span>':'<span>Recorded fills · UTC</span>'}</div>
-      <lineholt-chart></lineholt-chart><div class="panel-foot"><span>${isCommunity?'Shared paper book':'Seeded paper book'}</span><span>${chartMode==='depth'?'Cumulative shares':'Price per share'}</span></div></section>
+      <lineholt-chart></lineholt-chart><div class="panel-foot"><span>${esc(isCommunity?'Shared paper book':screen==='market'?meta.creator:'Historical paper book')}</span><span>${chartMode==='depth'?'Cumulative shares':'Price per share'}</span></div></section>
       ${ladder(book,draft.outcome,ref,market.status==='open')}
       ${ticket(state,draft)}
       <section class="panel blotter"><div class="panel-head">${tabs([['orders',`Open orders (${state.orders.length})`],['positions','Positions'],['activity',isCommunity?'Trades':'Activity']],blotter,'blotter','Portfolio detail')}</div>

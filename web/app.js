@@ -179,14 +179,26 @@ async function send(){
 }
 function localOrHttps(value){
   const raw=String(value||'');
-  if(raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\'))return raw;
-  try {const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch {return '';}
+  if(raw.trim()!==raw||/[\u0000-\u001f\u007f\\]/.test(raw))return '';
+  try {
+    if(raw.startsWith('/')){
+      const local=new URL(raw,location.origin);
+      return !raw.startsWith('//')&&local.origin===location.origin?raw:'';
+    }
+    const url=new URL(raw);
+    return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';
+  }catch {return '';}
 }
 function rules(){
   const meta=route.screen==='mesa'?mesaMeta:model.meta;
   const isCommunity=route.screen==='event',open=model.market.status==='open',settled=model.market.status==='settled';
   const source=localOrHttps(meta.source),result=model.market.result;
   let body=`<h3>${esc(meta.title)}</h3><p>${esc(meta.question)}</p><p>${esc(meta.rules)}</p>`;
+  if(route.screen==='market'&&meta.scenarios)body+=reviewRows([
+    ['Yes observation',number(meta.scenarios.yes.acres)+' simulated acres'],
+    ['No observation',number(meta.scenarios.no.acres)+' simulated acres'],
+    ['Void observation','Missing evidence']
+  ]);
   if(source)body+=`<a class="text-link" href="${esc(source)}" target="_blank" rel="noopener noreferrer">Open source record</a>`;
   if(route.screen==='mesa')body+='<p><a href="#evidence" data-act="close">Open the local archive and verify both files</a></p>';
   if(settled)body+=`<p class="result">Settled ${esc(title(result))}.</p>`;
@@ -209,7 +221,7 @@ async function verifyArchive(button){
     if(!globalThis.crypto?.subtle)throw new Error('Open this demo on localhost or HTTPS to enable browser SHA-256 verification.');
     const [perimeter,zone]=await Promise.all([digest('perimeter.geojson'),digest('zone.geojson')]);
     if(perimeter!==manifest.perimeterSha256||zone!==manifest.zoneSha256)throw new Error('Archive verification failed. At least one file differs from its published fingerprint.');
-    status.className='verified';status.textContent=`Both SHA-256 checksums match. Recorded overlap ${manifest.singleRecordOverlapHa.toFixed(4)} ha; threshold ${manifest.thresholdHa.toFixed(4)} ha.`;
+    status.className='verified';status.textContent=`Both SHA-256 checksums match. Recorded overlap ${manifest.singleRecordOverlapHa.toFixed(4)} ha, threshold ${manifest.thresholdHa.toFixed(4)} ha.`;
   } catch(e){status.className='failed';status.textContent=e.message;}
   finally {button.disabled=false;}
 }

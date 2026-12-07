@@ -33,7 +33,7 @@ Open **[localhost:8080](http://localhost:8080)**. The first build downloads Rust
 3. **Settle and check.** Rehearse a Los Angeles outcome using its fictional observations. Open **Evidence** for the separate Mesa case. Verify the archived perimeter and zone hashes. Mesa recorded 0.9014 hectares against a one-hectare threshold, with incomplete observations. Apply **Void**. Each side pays 50 paper cents per share.
 4. **Write a market.** Select **Create event**, enter a Yes/No question, a future close time, evidence and a resolution rule. Open it from the catalog. A second browser profile can visit the same shared market with its own paper balance.
 
-The named volume keeps state across `docker compose down` and `docker compose up`. To erase this checkout’s demo data and reseed, run `docker compose down -v`, then `docker compose up`. [Click-by-click instructions](docs/REVIEWER-TOUR.md)
+After updating an existing checkout, use `docker compose up --build` to rebuild the image. The named volume keeps state across `docker compose down` and `docker compose up`. To erase this checkout’s demo data and reseed, run `docker compose down -v`, then `docker compose up`. [Click-by-click instructions](docs/REVIEWER-TOUR.md)
 
 **Without Docker:** Install a current stable Rust toolchain, a C compiler and standard build tools. From the checkout root run `cargo run --locked` and open the same localhost URL. The server serves the bundled `web/` directory and creates its database under `data/`. For subsequent disconnected builds with dependencies already cached, use `cargo run --locked --offline`.
 
