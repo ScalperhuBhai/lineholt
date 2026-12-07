@@ -40,7 +40,10 @@ class Audit:
         self.expected = expected
         self.checks = Counter()
         self.failures = Counter()
-        self.count = Counter()
+        self.count = Counter(dict.fromkeys((
+            'cohortRooms', 'practiceRooms', 'cohortRequests', 'cancellations',
+            'peerMatchedTrades', 'peerMatchedShares', 'seedMatchedTrades', 'seedMatchedShares',
+        ), 0))
         self.ledger = Counter()
         self.pattern = re.compile(r'lt-' + re.escape(run_id) + r'-(0|[1-9][0-9]*)-(publish|trade|rest|cancel|bid)\Z')
         self.owner_uid = {}
@@ -61,8 +64,10 @@ class Audit:
         last = first + COHORT
         ops = {}
         # Each accepted action is committed with SHA-256 of Rust's (scope, action) serialization.
+        # Ten seed IDs precede the trading wave. The subsequent wave opens the low bids.
         cancel_hashes = {fingerprint(room_id, {'type': 'cancel', 'orderId': i})
-                         for i in range(11, 11 + 2 * COHORT)}
+                         for i in range(11 + COHORT, 11 + 2 * COHORT)}
+        cancelled = set()
         trade_hashes = {(o,p): fingerprint(room_id, buy(o,p,1)) for o,p in [profile(i) for i in range(4)]}
         rest_hash = fingerprint(room_id, buy('yes', 1, 3))
         listing = room['listing']
@@ -85,7 +90,9 @@ class Audit:
             elif op == 'rest':
                 self.want('resting order payload is three shares at one cent', digest == rest_hash)
             elif op == 'cancel':
-                self.want('cancellation references a newly issued order ID', digest in cancel_hashes)
+                self.want('each cancellation references a distinct low bid after the trading wave',
+                          digest in cancel_hashes and digest not in cancelled)
+                cancelled.add(digest)
                 self.count['cancellations'] += 1
             elif op == 'publish':
                 publication = {'requestId': request_id, **{k:listing[k] for k in ['title','question','rules','source','closeAt']}}
@@ -125,6 +132,9 @@ class Audit:
         desks = {HOUSE: room['house']}
         if practice:
             desks[FLOW] = room['practice']['flow']
+            self.want('each autonomous room conserves its independent opening allocation',
+                      sum(c['available'] + c['reserved'] for c in desks.values()) + escrow ==
+                      2 * (PRACTICE_CASH + 100 * PRACTICE_PAIRS))
         prefix = 'practice' if practice else 'cohort'
         self.ledger[prefix+'EscrowCents'] += escrow
         self.ledger[prefix+'OpeningCents'] += (2*(PRACTICE_CASH + 100*PRACTICE_PAIRS) if practice
@@ -152,7 +162,8 @@ class Audit:
             match = title_pattern.fullmatch(listing['title'])
             if not self.want('all community rooms belong to the isolated run', bool(match)):
                 continue
-            first = int(match[1]); self.count['cohortRooms'] += 1
+            first = int(match[1])
+            self.count['cohortRooms'] += 1
             if not self.want('unique contiguous 100-visitor cohorts',
                              first % COHORT == 0 and first + COHORT <= self.expected and first not in self.room_ids):
                 continue
@@ -165,7 +176,8 @@ class Audit:
             for trade in chart:
                 self.want('complete retained chart contains only single-share fills at 50 or 51',
                           trade['quantity'] == 1 and trade['price'] in (50,51))
-                sizes[trade['price']] += trade['quantity']; prints[trade['price']] += 1
+                sizes[trade['price']] += trade['quantity']
+                prints[trade['price']] += 1
             self.want('independently counted prints agree with room volume',
                       sizes == {50:COHORT//4,51:COHORT//2} and sum(sizes.values()) == room['volume'])
             self.count.update(peerMatchedTrades=prints[50], peerMatchedShares=sizes[50],
@@ -183,7 +195,8 @@ class Audit:
                              [('sell',51+i,q-(sizes[51] if i == 0 else 0)) for i,q in enumerate([100,150,200,250,300])]))
             self.want('each visitor appears once in its assigned cohort', len(participants) == COHORT+1)
             for owner, p in participants.items():
-                if owner == HOUSE: continue
+                if owner == HOUSE:
+                    continue
                 uid = self.owner_uid.get(owner)
                 if not self.want('position belongs to a distinct participating session',
                                  uid is not None and first <= uid < first+COHORT and owner not in self.positions):
@@ -261,7 +274,9 @@ class Audit:
         self.want('isolated workload has no unrelated private Los Angeles balances', featured == 0)
 
     def report(self):
-        self.check_rooms(); self.check_wallets(); self.check_sessions()
+        self.check_rooms()
+        self.check_wallets()
+        self.check_sessions()
         counted, = self.db.execute('SELECT count(*) FROM community_requests').fetchone()
         self.want('every committed shared request belongs to an audited cohort', counted == self.count['cohortRequests'])
         self.want('all cohort rooms and all participants traded',
