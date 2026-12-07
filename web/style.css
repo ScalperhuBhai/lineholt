@@ -291,7 +291,8 @@ dialog::backdrop { background: var(--veil); }
 }
 @media (max-width: 360px) {
   .navigation a,.outlined { font-size: 11px; }
-  .navigation { gap: 4px; }
+  .navigation { gap: 7px; }
+  .navigation a { min-width: 0; white-space: normal; text-align: center; line-height: 1.12; }
   .chart-key,.panel-foot { padding-inline: 9px; }
   .instrument p { font-size: 13px; }
   .panel-head { gap: 5px; }
