@@ -4,6 +4,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+      LINEHOLT_CAPACITY: ${LINEHOLT_CAPACITY:-demo}
       LINEHOLT_ORIGIN: ${LINEHOLT_ORIGIN:-http://localhost:8080}
     volumes:
       - review-data:/app/data

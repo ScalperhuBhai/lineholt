@@ -168,9 +168,10 @@ pub async fn catalog(State(app): State<Shared>, h: HeaderMap) -> Result<Json<Val
         "SELECT r.meta,r.creator,r.close_at,r.settled,p.holdings
         FROM community_rooms r LEFT JOIN community_portfolios p ON p.room=r.id AND p.owner=?
         WHERE r.creator!='@practice' OR r.settled=0
-        ORDER BY r.listed_at DESC,r.id DESC LIMIT 385",
+        ORDER BY r.listed_at DESC,r.id DESC LIMIT ?",
     )
     .bind(&v.owner)
+    .bind(crate::capacity::current().rooms + 1)
     .fetch_all(&mut *tx)
     .await?;
     let mut portfolio = Vec::new();
@@ -430,8 +431,8 @@ pub async fn create(
                 "This desk has published its three retained events.",
             ));
         }
-        if count >= 384 {
-            return Err(Error(StatusCode::TOO_MANY_REQUESTS,"All 384 community event slots are occupied. Settled events leave the catalog seven days after close."));
+        if count >= crate::capacity::current().rooms {
+            return Err(Error(StatusCode::TOO_MANY_REQUESTS,"All community event slots are occupied. Settled events leave the catalog seven days after close."));
         }
         let room = Room::new(listing);
         save(&mut tx, &room, Changes::default(), t).await?;

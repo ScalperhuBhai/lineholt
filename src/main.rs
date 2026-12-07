@@ -1,4 +1,5 @@
 mod assets;
+mod capacity;
 mod community;
 mod community_book;
 mod engine;
@@ -183,6 +184,7 @@ async fn defaults(req: Request, next: Next) -> Response {
 
 #[tokio::main(flavor = "multi_thread", worker_threads = 2)]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    capacity::configure()?;
     let port: u16 = env::var("LINEHOLT_PORT")
         .unwrap_or_else(|_| "8080".into())
         .parse()?;

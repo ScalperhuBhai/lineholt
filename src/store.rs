@@ -11,8 +11,6 @@ use std::path::Path;
 use std::time::Duration;
 
 pub const SESSION_SECONDS: i64 = 7 * 24 * 60 * 60;
-const MAX_SESSIONS: i64 = 2_000;
-const MAX_CREATIONS_PER_MINUTE: i64 = 120;
 const MAX_REQUESTS: i64 = 256;
 const MAX_ACTIONS_PER_MINUTE: i64 = 60;
 
@@ -53,7 +51,10 @@ pub async fn open(path: &Path) -> Result<SqlitePool, sqlx::Error> {
         .synchronous(SqliteSynchronous::Normal)
         .busy_timeout(Duration::from_secs(4))
         .pragma("journal_size_limit", "8388608")
-        .pragma("max_page_count", "65536");
+        .pragma(
+            "max_page_count",
+            crate::capacity::current().database_pages.to_string(),
+        );
     let db = SqlitePoolOptions::new()
         .max_connections(3)
         .acquire_timeout(Duration::from_secs(5))
@@ -118,7 +119,8 @@ pub async fn resume(
     .bind(now - 60)
     .fetch_one(&mut *tx)
     .await?;
-    if count >= MAX_SESSIONS || recent >= MAX_CREATIONS_PER_MINUTE {
+    let capacity = crate::capacity::current();
+    if count >= capacity.sessions || recent >= capacity.starts_per_minute {
         return Err(Error(
             StatusCode::TOO_MANY_REQUESTS,
             "The paper demo is at capacity. Please return later.",

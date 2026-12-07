@@ -32,3 +32,8 @@ Before raising the cap, benchmark queue age, tail latency, retries, saturation, 
 ## Settlement receipts
 
 The Docker app writes settlements to its local SQLite ledger and operates offline. For each of the two published captures, an operator collected the actual engine response and source bytes, calculated their SHA-256 digests and submitted the resulting tuple to the Arbitrum Sepolia registry. The recorder address is fixed at deployment. Each market ID accepts one tuple. A separate verifier can retrieve it, hash the evidence and reconcile the payout without access to the recorder. The archived Mesa observation covers part of the window. The Los Angeles fixture supplies a scenario and explicit geometry availability records. [Registry source](../contracts/src/LineholtReceipts.sol) · [Reproduce the receipt checks](../receipts/README.md)
+
+
+## Local capacity profiles
+
+The default `demo` profile retains up to 2,000 active sessions, admits 120 new sessions per rolling minute and holds 384 user-created rooms. A dedicated installation can select `LINEHOLT_CAPACITY=extended` before starting Compose. Its ceilings are 120,000 retained sessions, 20,000 admissions per rolling minute and 1,200 user-created rooms. The SQLite page limit is 65,536 in the default profile and 4,194,304 in the extended profile. These are admission and storage limits. Sustainable throughput and simultaneous users require measurement. Both profiles apply the same order, collateral, participant, per-account action and idempotency checks.
