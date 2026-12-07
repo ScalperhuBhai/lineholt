@@ -110,3 +110,61 @@ python3 tests/load100k_report.py --run-id "$RUN_ID" --require-full \
 ```
 
 Save the aggregate report and evidence before terminating the two disposable machines. The per-request and per-session traces are compressed CSV files. Each generator directory also contains a room list and a step summary. The public JSON records their SHA-256 digests. Raw cookie values are excluded from these files.
+
+## Peak concurrent simulated sessions
+
+**10,000 distinct simulated traders stayed active through the same 60-second hold.** At that level, 120,000 of 120,000 scheduled application operations passed. The error rate was 0.000%, below the 1% criterion. This was the largest population in the requested range. Request p95 was **20.3 ms** from dispatch, or **21.5 ms** from the scheduled time. Up to **124 HTTP requests** were in flight together. [Raw peak summary and audit results](peak-concurrency-summary.json)
+
+| Scheduled traders | Attempt | Sustained traders | Validated / scheduled slots | Slot errors | p95 dispatch / from due (ms) | Peak HTTP in flight |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 500 | 1 | 500 | 6,000 / 6,000 | 0.000% | 41.3 / 41.9 | 8 |
+| 1,000 | 1 | 1,000 | 12,000 / 12,000 | 0.000% | 21.8 / 22.7 | 8 |
+| 2,500 | 1 | 2,500 | 30,000 / 30,000 | 0.000% | 12.4 / 13.3 | 12 |
+| 5,000 | 1 | 5,000 | 60,000 / 60,000 | 0.000% | 10.3 / 11.1 | 53 |
+| 7,500 | 1 | 7,500 | 90,000 / 90,000 | 0.000% | 12.9 / 13.9 | 128 |
+| 10,000 | 1 | 10,000 | 120,000 / 120,000 | 0.000% | 20.3 / 21.5 | 124 |
+
+Each visitor had a distinct authenticated session, a private seeded Mesa order book and one scheduled operation every five seconds. Schedules were staggered across visitors. The generator allowed at most 128 application requests in flight and measured queueing from the original due time. A visitor read the book, posted a fully backed three-share Yes bid at 1¢, cancelled it and checked the portfolio. Once per stage, during the common hold, each visitor was scheduled to buy one Yes share at 42¢ from the seed desk. A fully verified participant had the successful seed fill and completed order/cancel workflows. Enrollment, warmup, cooldown and audits are outside the table's measured hold. The activity count measures simulated traders. HTTP concurrency is measured separately from overlapping request intervals.
+
+The activity check joins successive validated responses from the same visitor only when they occur at most ten seconds apart. The headline counts the **same** verified identities whose intervals cover the entire hold. The report also records the instantaneous minimum and maximum active population, time at the nominal target, actual HTTP overlap, scheduler delay, and request failure classes. It counts missed or skipped slots as failures. Nearest-rank latency covers attempted requests, including failed attempts with durations. Slots never sent have no response latency.
+
+At the strongest qualifying level, the generator validated **2,000.0 operations/s** across 10,000 visitors with verified in-hold fills. Across the entire ramp, the highest HTTP overlap was 128 at the 7,500-trader level. The SQLite check independently compared cookie fingerprints, command IDs, payload digests, executed seed inventory, wallet cash and outstanding reservations. The private seed book records the 42¢ proceeds through the matched inventory change. After the last stage, visitor cash plus inferred seed proceeds equaled the full opening allocation, a difference of **0 paper cents**, with 0 outstanding orders. The separate 100,000-session run above measured trading between visitors in shared books.
+
+This run used the [public engine revision](https://github.com/ScalperhuBhai/lineholt/commit/5605e07513181940b1adef51471a3a2545aa7dd7), a fresh c7i.2xlarge Docker target and a separate c7i.xlarge generator in the same availability zone. Its Rust sources, Dockerfile and dependency lockfile match the earlier 100,000-session engine. Both systems reported synchronized clocks. The API was reachable through the dedicated target's loopback tunnel. The generator checked a signed challenge against the target database before loading it. No production endpoint received benchmark traffic.
+
+Estimated cost for this peak test was **$0.08 before credits**, including Spot compute, gp3 storage and public addresses. Both instances were terminated, their root disks were removed and the dedicated security group was deleted. [AWS storage pricing](https://aws.amazon.com/ebs/pricing/) · [AWS public IPv4 pricing](https://aws.amazon.com/vpc/pricing/)
+
+### Repeat the peak test
+
+Use two dedicated machines and a fresh database with the extended profile. Use a new run ID for each independent benchmark. Follow the loopback-only Docker and private tunnel setup above, building the engine revision listed for this peak run. The target runs the same signed database guard. The generator uses Python 3.10 or later and its standard library. Set the same private `LINEHOLT_LOAD_TOKEN` and `RUN_ID` on the two machines. The benchmark only connects to the fixed local forward ports. Enroll a unique cookie for each virtual trader on the generator.
+
+```sh
+umask 077
+python3 tests/peak_sessions.py enroll --run-id "$RUN_ID" --state private-state --users 10000 --rate 80
+```
+
+For each candidate, set `N` to its population and use an empty output directory. Keep all credentials in the generator's private state directory. Run the stage on the generator, then transfer only the timing artifacts to the target for its read-only audit. Capture the audit before the next stage changes the database.
+
+```sh
+python3 tests/peak_sessions.py stage --run-id "$RUN_ID" --state private-state \
+  --users "$N" --attempt 1 --period 5 --hold 60 --connections 128 --out "level-$N"
+```
+
+On the target, with `DB` pointing to the running container’s SQLite database, audit the state at each checkpoint. Copy each audit JSON back to the generator.
+
+```sh
+sudo python3 tests/peak_audit.py --database "$DB" --run-id "$RUN_ID" \
+  --users "$N" --attempt 1 --summary "level-$N/step.json" \
+  --requests "level-$N/requests.csv.gz" --sessions "level-$N/sessions.csv.gz" \
+  --output "audit-$N.json"
+```
+
+On the generator, supply one `--stage` pair for each candidate actually measured. The report recomputes the error rates, latency and activity intervals, and joins them to the matching database audit.
+
+```sh
+python3 tests/peak_report.py --run-id "$RUN_ID" \
+  --stage level-500 audit-500.json --stage level-1000 audit-1000.json \
+  --stage level-2500 audit-2500.json --stage level-5000 audit-5000.json \
+  --stage level-7500 audit-7500.json --stage level-10000 audit-10000.json \
+  --output peak-report.json
+```

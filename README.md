@@ -85,6 +85,8 @@ A fresh public clone passed the trade, broker, settlement and evidence tour on n
 
 **100,000 simulated trading sessions completed 611,000 application requests with zero failures.** Peak concurrency reached 400 active sessions and 32 in-flight HTTP requests. The paper engine recorded 25,000 peer executions, 50,000 seed-desk executions and 10,000 broker bids. Request latency was 44.6 ms at p95. Opening and closing paper credits reconciled to the cent. [Measured ramp, machines and reproduction steps](docs/LOAD-TEST-100K.md) · [Raw summary JSON](docs/load-test-100k-summary.json)
 
+**Peak concurrency test.** 10,000 simulated traders stayed active for a common 60 seconds at one scheduled operation per visitor every five seconds. The hold had 0.000% slot errors and 20.3 ms request p95 (21.5 ms from scheduled time). Up to 124 HTTP requests overlapped. [Measured ramp and reproduction steps](docs/LOAD-TEST-100K.md#peak-concurrent-simulated-sessions) · [Raw peak summary](docs/peak-concurrency-summary.json)
+
 The original **synthetic 100-session load exercise** completed **902/902 requests** with **637 ms p95** latency. That measures an automated pilot workload. It provides no count of human users.
 
 For 100k–1M registered accounts, a **design estimate** of 5% visiting in a peak hour and 12 asset reads each gives about 17–167 reads/s. If 10% of those visitors make two orders, average demand is 0.28–2.8 orders/s. The upper-end tenfold burst target is 28 orders/s. The measured workload used 1,000 separate books. Capacity for a million registered accounts or a single heavily traded book remains unmeasured. [Assumptions and test plan](docs/ARCHITECTURE.md#capacity-model)

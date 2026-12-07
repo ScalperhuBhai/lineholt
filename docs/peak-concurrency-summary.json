@@ -1,0 +1,1370 @@
+{
+  "schema": "lineholt.peak-report.v1",
+  "runId": "peak-dec07",
+  "highestEligibleTarget": {
+    "scheduledUsers": 10000,
+    "attempt": 1,
+    "sustainedSameSessions": 10000,
+    "observedActiveFloor": 10000,
+    "observedActivePeak": 10000,
+    "errorPctOfScheduled": 0.0,
+    "p95DispatchMs": 20.310855,
+    "p95FromDueMs": 21.501684,
+    "peakHttpInflight": 124,
+    "holdSeconds": 60.0
+  },
+  "largestSustainedCohort": {
+    "scheduledUsers": 10000,
+    "attempt": 1,
+    "sustainedSameSessions": 10000,
+    "observedActiveFloor": 10000,
+    "observedActivePeak": 10000,
+    "errorPctOfScheduled": 0.0,
+    "p95DispatchMs": 20.310855,
+    "p95FromDueMs": 21.501684,
+    "peakHttpInflight": 124,
+    "holdSeconds": 60.0
+  },
+  "method": {
+    "schedule": "Each visitor has a deterministic stagger. Count every due slot inside the common hold, including unsent slots and application validation failures.",
+    "qualification": "Require a distinct session cookie, a validated one-share fill wholly inside the hold, and at least max(1, hold-cycle count minus one) complete four-action cycles with all requests inside the hold.",
+    "activity": "Between two successful application completions at most two configured periods apart; half-open intervals clipped to the common hold. Sustained same sessions counts only the same visitors spanning that entire hold.",
+    "timing": "Exact nearest-rank HTTP latency from dispatch to full response; separately from the scheduled due time to response. Both include failed attempts with a response end timestamp. Unsent slots enter the error denominator and have no latency sample.",
+    "eligibility": "Validated audit, evidence integrity, positive sustained cohort, and strictly less than one percent failed scheduled hold slots. Measured concurrency may be smaller than the scheduled population.",
+    "peakHttpInflight": "Sweep all physical request intervals intersecting the hold; at equal timestamps endings precede arrivals."
+  },
+  "stages": [
+    {
+      "scheduledUsers": 500,
+      "attempt": 1,
+      "eligible": true,
+      "nominalFullySustained": true,
+      "integrityOk": true,
+      "integrityIssues": [],
+      "distinctCookieFingerprints": 500,
+      "sessionsWithInHoldFill": 500,
+      "sessionsWithRequiredCompleteCycles": 500,
+      "minimumCompleteInHoldCycles": 2,
+      "qualifiedTradingSessions": 500,
+      "sustainedSameSessions": 500,
+      "observedActiveFloor": 500,
+      "observedActivePeak": 500,
+      "peakHttpInflight": 8,
+      "secondsAtScheduledPopulation": 60.0,
+      "secondsAtObservedPeak": 60.0,
+      "longestWindowAtObservedPeak": {
+        "startNs": 1796674834655082379,
+        "endNs": 1796674894655082379,
+        "seconds": 60.0
+      },
+      "overlapSecondsByActivePopulation": {
+        "500": 60.0
+      },
+      "holdStartNs": 1796674834655082379,
+      "holdEndNs": 1796674894655082379,
+      "commonHoldSeconds": 60.0,
+      "periodSeconds": 5.0,
+      "maximumActivityGapSeconds": 10.0,
+      "connections": 128,
+      "scheduledDispatchesAfterDeadline": 0,
+      "missingRequestRows": 0,
+      "hold": {
+        "scheduled": 6000,
+        "attempted": 6000,
+        "validated": 6000,
+        "droppedBeforeSend": 0,
+        "failedAttempts": 0,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "errorPctOfAttempted": 0.0,
+        "offeredPerSecond": 100.0,
+        "attemptedPerSecond": 100.0,
+        "validatedPerSecond": 100.0,
+        "attemptLatencyMs": {
+          "samples": 6000,
+          "p50": 40.543241,
+          "p95": 41.283222,
+          "p99": 41.586658,
+          "max": 80.927873
+        },
+        "scheduledToResponseMs": {
+          "samples": 6000,
+          "p50": 41.387567,
+          "p95": 41.901963,
+          "p99": 42.070882,
+          "max": 81.2338
+        },
+        "schedulerDelayMs": {
+          "samples": 6000,
+          "p50": 0.811527,
+          "p95": 1.224157,
+          "p99": 1.358624,
+          "max": 2.224141
+        },
+        "operationCounts": {
+          "book": 1000,
+          "cancel": 1500,
+          "fill": 500,
+          "order": 1500,
+          "portfolio": 1500
+        },
+        "httpStatusCounts": {
+          "200": 6000
+        },
+        "failureClasses": {},
+        "physicalDispatchesInWindow": 6000,
+        "physicalResponsesInWindow": 6001,
+        "physicalDispatchesPerSecond": 100.0,
+        "physicalResponsesPerSecond": 100.017,
+        "latencyForPhysicalDispatchesInWindowMs": {
+          "samples": 6000,
+          "p50": 40.543241,
+          "p95": 41.283222,
+          "p99": 41.586658,
+          "max": 80.927873
+        }
+      },
+      "allSlots": {
+        "scheduled": 12000,
+        "attempted": 12000,
+        "validated": 12000,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "attemptLatencyMs": {
+          "samples": 12000,
+          "p50": 40.502628,
+          "p95": 41.240836,
+          "p99": 41.549858,
+          "max": 81.071389
+        }
+      },
+      "audit": {
+        "activeTraderSessions": 500,
+        "activity": {
+          "bucketSeconds": 5,
+          "holdEndNs": 1796674894655082379,
+          "holdStartNs": 1796674834655082379,
+          "possibleWindowFillSessions": 500,
+          "possibleWindowWriters": 500,
+          "timestampResolutionSeconds": 1,
+          "windowFillSessions": 491,
+          "windowWriters": 500,
+          "writersEachMeasuredBucket": [
+            300,
+            300,
+            300,
+            300,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "allAttemptOpenOrders": 0,
+        "allAttemptSeedFills": 500,
+        "attempt": 1,
+        "checks": {
+          "UIDs identify distinct stable sessions within each run": true,
+          "all normal cancellations have a resting command": true,
+          "all private commands belong to the isolated workload": true,
+          "client validated an HTTP success": true,
+          "committed writer matches the scheduled session": true,
+          "common hold is nonempty": true,
+          "cycle indexes lie in scheduled range": true,
+          "definitive HTTP rejections produced no mutations": true,
+          "each cycle has at most one cancellation": true,
+          "each fill receipt has its own 42-cent print and no unrelated execution": true,
+          "each stage mutation is committed once": true,
+          "every client-confirmed mutation is durable": true,
+          "every durable mutation has a raw physical attempt": true,
+          "isolated workload has only autonomous shared rooms": true,
+          "no orphan command or scheduled identity": true,
+          "no unexplained open or recovered orders": true,
+          "normal cancellation is unique and binds its original resting ticket": true,
+          "one scheduled fill intent per session and attempt at 42 cents": true,
+          "one valid identity per scheduled UID": true,
+          "open, cancelled and recovered tickets are disjoint": true,
+          "persisted seed depth and mirrored No book match all fills": true,
+          "private state version equals all unique durable actions": true,
+          "receipt belongs to a persisted session": true,
+          "resting buy is exactly three Yes shares at one cent": true,
+          "schedule contains all target sessions once": true,
+          "scheduled telemetry has one row per mutation": true,
+          "seed ask stock plus visitor Yes stock equals opening ask inventory": true,
+          "seed executions do not exceed original top-level inventory": true,
+          "summary identifies this attempt": true,
+          "visitor cash and actual resting reservations reconcile": true,
+          "visitor cash plus inferred seed proceeds equals opening allocation": true,
+          "visitor share stock and reserved positions reconcile": true,
+          "workload did not trade or add funding in other desks": true
+        },
+        "clientComparison": {
+          "confirmed": 6500,
+          "confirmedMissingFromDatabase": 0,
+          "durable": 6500,
+          "durableWithoutConfirmation": 0,
+          "failedOrUnconfirmed": 0,
+          "physicalAttempts": 6500,
+          "unsentScheduledSlots": 0
+        },
+        "commands": {
+          "cancellations": 3000,
+          "orders": 3000,
+          "outstandingOrders": 0,
+          "recoveryCancellations": 0,
+          "seedFills": 500
+        },
+        "completeMutationSessions": 500,
+        "creditConservation": {
+          "availableCents": 9999979000,
+          "deltaCents": 0,
+          "finalCents": 10000000000,
+          "inferredSeedProceedsCents": 21000,
+          "initialCents": 10000000000,
+          "openingCents": 10000000000,
+          "reservedCents": 0
+        },
+        "expectedCommands": {
+          "cancellations": 3000,
+          "orders": 3000,
+          "seedFills": 500
+        },
+        "failureCounts": {},
+        "fillSessions": 500,
+        "ok": true,
+        "runId": "peak-dec07",
+        "schema": "lineholt.peak-audit.v1",
+        "shareConservation": {
+          "originalSeedAskShares": 10500000,
+          "remainingSeedAskShares": 10499500,
+          "visitorYesShares": 500
+        },
+        "stageMutationsComplete": true,
+        "stepSha256": "efa6daaacdcd26b8fbf5a4b8f54d7010ba16e357cdb69fd1761ac5cfa9eadb3b",
+        "uniqueSessions": 10000,
+        "users": 500,
+        "verifiedSessionManifest": true
+      },
+      "fileSha256": {
+        "step.json": "efa6daaacdcd26b8fbf5a4b8f54d7010ba16e357cdb69fd1761ac5cfa9eadb3b",
+        "requests.csv.gz": "a6f3525e75e64043cfde260ba67e83c0024ff2ce5904b71b461b037f5898b529",
+        "sessions.csv.gz": "fba4345543e65b46cda4afac384668438f20e454b573a5396987f713da23a2d8"
+      },
+      "databaseAuditSha256": "7fb5ab40a9eb8a46501b198875273123d6e0810e3c558bf5b05edba1073b90c7"
+    },
+    {
+      "scheduledUsers": 1000,
+      "attempt": 1,
+      "eligible": true,
+      "nominalFullySustained": true,
+      "integrityOk": true,
+      "integrityIssues": [],
+      "distinctCookieFingerprints": 1000,
+      "sessionsWithInHoldFill": 1000,
+      "sessionsWithRequiredCompleteCycles": 1000,
+      "minimumCompleteInHoldCycles": 2,
+      "qualifiedTradingSessions": 1000,
+      "sustainedSameSessions": 1000,
+      "observedActiveFloor": 1000,
+      "observedActivePeak": 1000,
+      "peakHttpInflight": 8,
+      "secondsAtScheduledPopulation": 60.0,
+      "secondsAtObservedPeak": 60.0,
+      "longestWindowAtObservedPeak": {
+        "startNs": 1796674982772158379,
+        "endNs": 1796675042772158379,
+        "seconds": 60.0
+      },
+      "overlapSecondsByActivePopulation": {
+        "1000": 60.0
+      },
+      "holdStartNs": 1796674982772158379,
+      "holdEndNs": 1796675042772158379,
+      "commonHoldSeconds": 60.0,
+      "periodSeconds": 5.0,
+      "maximumActivityGapSeconds": 10.0,
+      "connections": 128,
+      "scheduledDispatchesAfterDeadline": 0,
+      "missingRequestRows": 0,
+      "hold": {
+        "scheduled": 12000,
+        "attempted": 12000,
+        "validated": 12000,
+        "droppedBeforeSend": 0,
+        "failedAttempts": 0,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "errorPctOfAttempted": 0.0,
+        "offeredPerSecond": 200.0,
+        "attemptedPerSecond": 200.0,
+        "validatedPerSecond": 200.0,
+        "attemptLatencyMs": {
+          "samples": 12000,
+          "p50": 7.012482,
+          "p95": 21.843327,
+          "p99": 22.244252,
+          "max": 61.950156
+        },
+        "scheduledToResponseMs": {
+          "samples": 12000,
+          "p50": 8.312424,
+          "p95": 22.670053,
+          "p99": 23.020989,
+          "max": 62.715075
+        },
+        "schedulerDelayMs": {
+          "samples": 12000,
+          "p50": 1.053512,
+          "p95": 2.098806,
+          "p99": 2.229932,
+          "max": 10.362251
+        },
+        "operationCounts": {
+          "book": 2000,
+          "cancel": 3000,
+          "fill": 1000,
+          "order": 3000,
+          "portfolio": 3000
+        },
+        "httpStatusCounts": {
+          "200": 12000
+        },
+        "failureClasses": {},
+        "physicalDispatchesInWindow": 12000,
+        "physicalResponsesInWindow": 11999,
+        "physicalDispatchesPerSecond": 200.0,
+        "physicalResponsesPerSecond": 199.983,
+        "latencyForPhysicalDispatchesInWindowMs": {
+          "samples": 12000,
+          "p50": 7.012482,
+          "p95": 21.843327,
+          "p99": 22.244252,
+          "max": 61.950156
+        }
+      },
+      "allSlots": {
+        "scheduled": 24000,
+        "attempted": 24000,
+        "validated": 24000,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "attemptLatencyMs": {
+          "samples": 24000,
+          "p50": 11.949728,
+          "p95": 21.74294,
+          "p99": 22.17238,
+          "max": 61.950156
+        }
+      },
+      "audit": {
+        "activeTraderSessions": 1000,
+        "activity": {
+          "bucketSeconds": 5,
+          "holdEndNs": 1796675042772158379,
+          "holdStartNs": 1796674982772158379,
+          "possibleWindowFillSessions": 1000,
+          "possibleWindowWriters": 1000,
+          "timestampResolutionSeconds": 1,
+          "windowFillSessions": 988,
+          "windowWriters": 1000,
+          "writersEachMeasuredBucket": [
+            600,
+            600,
+            600,
+            600,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400
+          ]
+        },
+        "allAttemptOpenOrders": 0,
+        "allAttemptSeedFills": 1500,
+        "attempt": 1,
+        "checks": {
+          "UIDs identify distinct stable sessions within each run": true,
+          "all normal cancellations have a resting command": true,
+          "all private commands belong to the isolated workload": true,
+          "client validated an HTTP success": true,
+          "committed writer matches the scheduled session": true,
+          "common hold is nonempty": true,
+          "cycle indexes lie in scheduled range": true,
+          "definitive HTTP rejections produced no mutations": true,
+          "each cycle has at most one cancellation": true,
+          "each fill receipt has its own 42-cent print and no unrelated execution": true,
+          "each stage mutation is committed once": true,
+          "every client-confirmed mutation is durable": true,
+          "every durable mutation has a raw physical attempt": true,
+          "isolated workload has only autonomous shared rooms": true,
+          "no orphan command or scheduled identity": true,
+          "no unexplained open or recovered orders": true,
+          "normal cancellation is unique and binds its original resting ticket": true,
+          "one scheduled fill intent per session and attempt at 42 cents": true,
+          "one valid identity per scheduled UID": true,
+          "open, cancelled and recovered tickets are disjoint": true,
+          "persisted seed depth and mirrored No book match all fills": true,
+          "private state version equals all unique durable actions": true,
+          "receipt belongs to a persisted session": true,
+          "resting buy is exactly three Yes shares at one cent": true,
+          "schedule contains all target sessions once": true,
+          "scheduled telemetry has one row per mutation": true,
+          "seed ask stock plus visitor Yes stock equals opening ask inventory": true,
+          "seed executions do not exceed original top-level inventory": true,
+          "summary identifies this attempt": true,
+          "visitor cash and actual resting reservations reconcile": true,
+          "visitor cash plus inferred seed proceeds equals opening allocation": true,
+          "visitor share stock and reserved positions reconcile": true,
+          "workload did not trade or add funding in other desks": true
+        },
+        "clientComparison": {
+          "confirmed": 13000,
+          "confirmedMissingFromDatabase": 0,
+          "durable": 13000,
+          "durableWithoutConfirmation": 0,
+          "failedOrUnconfirmed": 0,
+          "physicalAttempts": 13000,
+          "unsentScheduledSlots": 0
+        },
+        "commands": {
+          "cancellations": 6000,
+          "orders": 6000,
+          "outstandingOrders": 0,
+          "recoveryCancellations": 0,
+          "seedFills": 1000
+        },
+        "completeMutationSessions": 1000,
+        "creditConservation": {
+          "availableCents": 9999937000,
+          "deltaCents": 0,
+          "finalCents": 10000000000,
+          "inferredSeedProceedsCents": 63000,
+          "initialCents": 10000000000,
+          "openingCents": 10000000000,
+          "reservedCents": 0
+        },
+        "expectedCommands": {
+          "cancellations": 6000,
+          "orders": 6000,
+          "seedFills": 1000
+        },
+        "failureCounts": {},
+        "fillSessions": 1000,
+        "ok": true,
+        "runId": "peak-dec07",
+        "schema": "lineholt.peak-audit.v1",
+        "shareConservation": {
+          "originalSeedAskShares": 10500000,
+          "remainingSeedAskShares": 10498500,
+          "visitorYesShares": 1500
+        },
+        "stageMutationsComplete": true,
+        "stepSha256": "dea0aab77c0bfe52206f0de3fe846697e2152eb7cdc8fd30ee8b77fed481091d",
+        "uniqueSessions": 10000,
+        "users": 1000,
+        "verifiedSessionManifest": true
+      },
+      "fileSha256": {
+        "step.json": "dea0aab77c0bfe52206f0de3fe846697e2152eb7cdc8fd30ee8b77fed481091d",
+        "requests.csv.gz": "74e6b3deb8e9abe14d8b99f2c9f9e8b2526614b37b9831c09f2e79c1684bce58",
+        "sessions.csv.gz": "171b39756c20c59085afac785d22127f4a3b83fc28fa54af23271e8086fa022e"
+      },
+      "databaseAuditSha256": "c9f2dd9f1fc2e86ab5ae24b902f982d28dde204c77a0603c8054f800f8d017bd"
+    },
+    {
+      "scheduledUsers": 2500,
+      "attempt": 1,
+      "eligible": true,
+      "nominalFullySustained": true,
+      "integrityOk": true,
+      "integrityIssues": [],
+      "distinctCookieFingerprints": 2500,
+      "sessionsWithInHoldFill": 2500,
+      "sessionsWithRequiredCompleteCycles": 2500,
+      "minimumCompleteInHoldCycles": 2,
+      "qualifiedTradingSessions": 2500,
+      "sustainedSameSessions": 2500,
+      "observedActiveFloor": 2500,
+      "observedActivePeak": 2500,
+      "peakHttpInflight": 12,
+      "secondsAtScheduledPopulation": 60.0,
+      "secondsAtObservedPeak": 60.0,
+      "longestWindowAtObservedPeak": {
+        "startNs": 1796675133668730815,
+        "endNs": 1796675193668730815,
+        "seconds": 60.0
+      },
+      "overlapSecondsByActivePopulation": {
+        "2500": 60.0
+      },
+      "holdStartNs": 1796675133668730815,
+      "holdEndNs": 1796675193668730815,
+      "commonHoldSeconds": 60.0,
+      "periodSeconds": 5.0,
+      "maximumActivityGapSeconds": 10.0,
+      "connections": 128,
+      "scheduledDispatchesAfterDeadline": 0,
+      "missingRequestRows": 0,
+      "hold": {
+        "scheduled": 30000,
+        "attempted": 30000,
+        "validated": 30000,
+        "droppedBeforeSend": 0,
+        "failedAttempts": 0,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "errorPctOfAttempted": 0.0,
+        "offeredPerSecond": 500.0,
+        "attemptedPerSecond": 500.0,
+        "validatedPerSecond": 500.0,
+        "attemptLatencyMs": {
+          "samples": 30000,
+          "p50": 6.230863,
+          "p95": 12.383995,
+          "p99": 17.524835,
+          "max": 136.592178
+        },
+        "scheduledToResponseMs": {
+          "samples": 30000,
+          "p50": 6.984945,
+          "p95": 13.268913,
+          "p99": 18.002424,
+          "max": 137.397458
+        },
+        "schedulerDelayMs": {
+          "samples": 30000,
+          "p50": 0.723783,
+          "p95": 1.214418,
+          "p99": 1.29959,
+          "max": 16.633509
+        },
+        "operationCounts": {
+          "book": 5000,
+          "cancel": 7500,
+          "fill": 2500,
+          "order": 7500,
+          "portfolio": 7500
+        },
+        "httpStatusCounts": {
+          "200": 30000
+        },
+        "failureClasses": {},
+        "physicalDispatchesInWindow": 30000,
+        "physicalResponsesInWindow": 30004,
+        "physicalDispatchesPerSecond": 500.0,
+        "physicalResponsesPerSecond": 500.067,
+        "latencyForPhysicalDispatchesInWindowMs": {
+          "samples": 30000,
+          "p50": 6.230863,
+          "p95": 12.383995,
+          "p99": 17.524835,
+          "max": 136.592178
+        }
+      },
+      "allSlots": {
+        "scheduled": 60000,
+        "attempted": 60000,
+        "validated": 60000,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "attemptLatencyMs": {
+          "samples": 60000,
+          "p50": 6.813466,
+          "p95": 9.751064,
+          "p99": 17.042536,
+          "max": 136.592178
+        }
+      },
+      "audit": {
+        "activeTraderSessions": 2500,
+        "activity": {
+          "bucketSeconds": 5,
+          "holdEndNs": 1796675193668730815,
+          "holdStartNs": 1796675133668730815,
+          "possibleWindowFillSessions": 2500,
+          "possibleWindowWriters": 2500,
+          "timestampResolutionSeconds": 1,
+          "windowFillSessions": 2458,
+          "windowWriters": 2500,
+          "writersEachMeasuredBucket": [
+            1500,
+            1500,
+            1500,
+            1500,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000
+          ]
+        },
+        "allAttemptOpenOrders": 0,
+        "allAttemptSeedFills": 4000,
+        "attempt": 1,
+        "checks": {
+          "UIDs identify distinct stable sessions within each run": true,
+          "all normal cancellations have a resting command": true,
+          "all private commands belong to the isolated workload": true,
+          "client validated an HTTP success": true,
+          "committed writer matches the scheduled session": true,
+          "common hold is nonempty": true,
+          "cycle indexes lie in scheduled range": true,
+          "definitive HTTP rejections produced no mutations": true,
+          "each cycle has at most one cancellation": true,
+          "each fill receipt has its own 42-cent print and no unrelated execution": true,
+          "each stage mutation is committed once": true,
+          "every client-confirmed mutation is durable": true,
+          "every durable mutation has a raw physical attempt": true,
+          "isolated workload has only autonomous shared rooms": true,
+          "no orphan command or scheduled identity": true,
+          "no unexplained open or recovered orders": true,
+          "normal cancellation is unique and binds its original resting ticket": true,
+          "one scheduled fill intent per session and attempt at 42 cents": true,
+          "one valid identity per scheduled UID": true,
+          "open, cancelled and recovered tickets are disjoint": true,
+          "persisted seed depth and mirrored No book match all fills": true,
+          "private state version equals all unique durable actions": true,
+          "receipt belongs to a persisted session": true,
+          "resting buy is exactly three Yes shares at one cent": true,
+          "schedule contains all target sessions once": true,
+          "scheduled telemetry has one row per mutation": true,
+          "seed ask stock plus visitor Yes stock equals opening ask inventory": true,
+          "seed executions do not exceed original top-level inventory": true,
+          "summary identifies this attempt": true,
+          "visitor cash and actual resting reservations reconcile": true,
+          "visitor cash plus inferred seed proceeds equals opening allocation": true,
+          "visitor share stock and reserved positions reconcile": true,
+          "workload did not trade or add funding in other desks": true
+        },
+        "clientComparison": {
+          "confirmed": 32500,
+          "confirmedMissingFromDatabase": 0,
+          "durable": 32500,
+          "durableWithoutConfirmation": 0,
+          "failedOrUnconfirmed": 0,
+          "physicalAttempts": 32500,
+          "unsentScheduledSlots": 0
+        },
+        "commands": {
+          "cancellations": 15000,
+          "orders": 15000,
+          "outstandingOrders": 0,
+          "recoveryCancellations": 0,
+          "seedFills": 2500
+        },
+        "completeMutationSessions": 2500,
+        "creditConservation": {
+          "availableCents": 9999832000,
+          "deltaCents": 0,
+          "finalCents": 10000000000,
+          "inferredSeedProceedsCents": 168000,
+          "initialCents": 10000000000,
+          "openingCents": 10000000000,
+          "reservedCents": 0
+        },
+        "expectedCommands": {
+          "cancellations": 15000,
+          "orders": 15000,
+          "seedFills": 2500
+        },
+        "failureCounts": {},
+        "fillSessions": 2500,
+        "ok": true,
+        "runId": "peak-dec07",
+        "schema": "lineholt.peak-audit.v1",
+        "shareConservation": {
+          "originalSeedAskShares": 10500000,
+          "remainingSeedAskShares": 10496000,
+          "visitorYesShares": 4000
+        },
+        "stageMutationsComplete": true,
+        "stepSha256": "118e5ef25263f940b7d789c6ec9a19a5be651d971026e98e13a04104ce62be54",
+        "uniqueSessions": 10000,
+        "users": 2500,
+        "verifiedSessionManifest": true
+      },
+      "fileSha256": {
+        "step.json": "118e5ef25263f940b7d789c6ec9a19a5be651d971026e98e13a04104ce62be54",
+        "requests.csv.gz": "6efb5fa76302224f576e9d063ff0200a2237bd5fc730276785d2efce0b2b1f2b",
+        "sessions.csv.gz": "2b9d2396de0285cb1ed15d2ab20fb46634b363f208ccebe301bc836a7ca3830f"
+      },
+      "databaseAuditSha256": "06c1290e50092bcf3c5a02d8b549f343705048afdceb3b4d60373ae1c1ae9cd7"
+    },
+    {
+      "scheduledUsers": 5000,
+      "attempt": 1,
+      "eligible": true,
+      "nominalFullySustained": true,
+      "integrityOk": true,
+      "integrityIssues": [],
+      "distinctCookieFingerprints": 5000,
+      "sessionsWithInHoldFill": 5000,
+      "sessionsWithRequiredCompleteCycles": 5000,
+      "minimumCompleteInHoldCycles": 2,
+      "qualifiedTradingSessions": 5000,
+      "sustainedSameSessions": 5000,
+      "observedActiveFloor": 5000,
+      "observedActivePeak": 5000,
+      "peakHttpInflight": 53,
+      "secondsAtScheduledPopulation": 60.0,
+      "secondsAtObservedPeak": 60.0,
+      "longestWindowAtObservedPeak": {
+        "startNs": 1796675286367812997,
+        "endNs": 1796675346367812997,
+        "seconds": 60.0
+      },
+      "overlapSecondsByActivePopulation": {
+        "5000": 60.0
+      },
+      "holdStartNs": 1796675286367812997,
+      "holdEndNs": 1796675346367812997,
+      "commonHoldSeconds": 60.0,
+      "periodSeconds": 5.0,
+      "maximumActivityGapSeconds": 10.0,
+      "connections": 128,
+      "scheduledDispatchesAfterDeadline": 0,
+      "missingRequestRows": 0,
+      "hold": {
+        "scheduled": 60000,
+        "attempted": 60000,
+        "validated": 60000,
+        "droppedBeforeSend": 0,
+        "failedAttempts": 0,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "errorPctOfAttempted": 0.0,
+        "offeredPerSecond": 1000.0,
+        "attemptedPerSecond": 1000.0,
+        "validatedPerSecond": 1000.0,
+        "attemptLatencyMs": {
+          "samples": 60000,
+          "p50": 4.24174,
+          "p95": 10.346093,
+          "p99": 20.542382,
+          "max": 336.583054
+        },
+        "scheduledToResponseMs": {
+          "samples": 60000,
+          "p50": 5.007422,
+          "p95": 11.149084,
+          "p99": 21.518137,
+          "max": 337.589341
+        },
+        "schedulerDelayMs": {
+          "samples": 60000,
+          "p50": 0.688892,
+          "p95": 1.204843,
+          "p99": 1.31589,
+          "max": 29.872489
+        },
+        "operationCounts": {
+          "book": 10000,
+          "cancel": 15000,
+          "fill": 5000,
+          "order": 15000,
+          "portfolio": 15000
+        },
+        "httpStatusCounts": {
+          "200": 60000
+        },
+        "failureClasses": {},
+        "physicalDispatchesInWindow": 60000,
+        "physicalResponsesInWindow": 59997,
+        "physicalDispatchesPerSecond": 1000.0,
+        "physicalResponsesPerSecond": 999.95,
+        "latencyForPhysicalDispatchesInWindowMs": {
+          "samples": 60000,
+          "p50": 4.24174,
+          "p95": 10.346093,
+          "p99": 20.542382,
+          "max": 336.583054
+        }
+      },
+      "allSlots": {
+        "scheduled": 120000,
+        "attempted": 120000,
+        "validated": 120000,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "attemptLatencyMs": {
+          "samples": 120000,
+          "p50": 4.28551,
+          "p95": 9.798852,
+          "p99": 16.7848,
+          "max": 336.583054
+        }
+      },
+      "audit": {
+        "activeTraderSessions": 5000,
+        "activity": {
+          "bucketSeconds": 5,
+          "holdEndNs": 1796675346367812997,
+          "holdStartNs": 1796675286367812997,
+          "possibleWindowFillSessions": 5000,
+          "possibleWindowWriters": 5000,
+          "timestampResolutionSeconds": 1,
+          "windowFillSessions": 4842,
+          "windowWriters": 5000,
+          "writersEachMeasuredBucket": [
+            3000,
+            3000,
+            3000,
+            3000,
+            2000,
+            2000,
+            2000,
+            2000,
+            2000,
+            2000,
+            2000,
+            2000
+          ]
+        },
+        "allAttemptOpenOrders": 0,
+        "allAttemptSeedFills": 9000,
+        "attempt": 1,
+        "checks": {
+          "UIDs identify distinct stable sessions within each run": true,
+          "all normal cancellations have a resting command": true,
+          "all private commands belong to the isolated workload": true,
+          "client validated an HTTP success": true,
+          "committed writer matches the scheduled session": true,
+          "common hold is nonempty": true,
+          "cycle indexes lie in scheduled range": true,
+          "definitive HTTP rejections produced no mutations": true,
+          "each cycle has at most one cancellation": true,
+          "each fill receipt has its own 42-cent print and no unrelated execution": true,
+          "each stage mutation is committed once": true,
+          "every client-confirmed mutation is durable": true,
+          "every durable mutation has a raw physical attempt": true,
+          "isolated workload has only autonomous shared rooms": true,
+          "no orphan command or scheduled identity": true,
+          "no unexplained open or recovered orders": true,
+          "normal cancellation is unique and binds its original resting ticket": true,
+          "one scheduled fill intent per session and attempt at 42 cents": true,
+          "one valid identity per scheduled UID": true,
+          "open, cancelled and recovered tickets are disjoint": true,
+          "persisted seed depth and mirrored No book match all fills": true,
+          "private state version equals all unique durable actions": true,
+          "receipt belongs to a persisted session": true,
+          "resting buy is exactly three Yes shares at one cent": true,
+          "schedule contains all target sessions once": true,
+          "scheduled telemetry has one row per mutation": true,
+          "seed ask stock plus visitor Yes stock equals opening ask inventory": true,
+          "seed executions do not exceed original top-level inventory": true,
+          "summary identifies this attempt": true,
+          "visitor cash and actual resting reservations reconcile": true,
+          "visitor cash plus inferred seed proceeds equals opening allocation": true,
+          "visitor share stock and reserved positions reconcile": true,
+          "workload did not trade or add funding in other desks": true
+        },
+        "clientComparison": {
+          "confirmed": 65000,
+          "confirmedMissingFromDatabase": 0,
+          "durable": 65000,
+          "durableWithoutConfirmation": 0,
+          "failedOrUnconfirmed": 0,
+          "physicalAttempts": 65000,
+          "unsentScheduledSlots": 0
+        },
+        "commands": {
+          "cancellations": 30000,
+          "orders": 30000,
+          "outstandingOrders": 0,
+          "recoveryCancellations": 0,
+          "seedFills": 5000
+        },
+        "completeMutationSessions": 5000,
+        "creditConservation": {
+          "availableCents": 9999622000,
+          "deltaCents": 0,
+          "finalCents": 10000000000,
+          "inferredSeedProceedsCents": 378000,
+          "initialCents": 10000000000,
+          "openingCents": 10000000000,
+          "reservedCents": 0
+        },
+        "expectedCommands": {
+          "cancellations": 30000,
+          "orders": 30000,
+          "seedFills": 5000
+        },
+        "failureCounts": {},
+        "fillSessions": 5000,
+        "ok": true,
+        "runId": "peak-dec07",
+        "schema": "lineholt.peak-audit.v1",
+        "shareConservation": {
+          "originalSeedAskShares": 10500000,
+          "remainingSeedAskShares": 10491000,
+          "visitorYesShares": 9000
+        },
+        "stageMutationsComplete": true,
+        "stepSha256": "61cf1f1ae854d3a6c0de5134587eb4bd02a6669cd493e95a5d05c36c783fe8a1",
+        "uniqueSessions": 10000,
+        "users": 5000,
+        "verifiedSessionManifest": true
+      },
+      "fileSha256": {
+        "step.json": "61cf1f1ae854d3a6c0de5134587eb4bd02a6669cd493e95a5d05c36c783fe8a1",
+        "requests.csv.gz": "f364fdee604f89e90ae8969d01aa570f22ec93e8294a8e972b3ba1d9138244f7",
+        "sessions.csv.gz": "4ccdc055ee22cf8e29d9b1618671df3c16c37f433499fa4a7a2580467fb1a20b"
+      },
+      "databaseAuditSha256": "11abb8e44ae4260a6a9d2ec6a940f7b7492e821aa8d56a2e0fec3156d8fd804a"
+    },
+    {
+      "scheduledUsers": 7500,
+      "attempt": 1,
+      "eligible": true,
+      "nominalFullySustained": true,
+      "integrityOk": true,
+      "integrityIssues": [],
+      "distinctCookieFingerprints": 7500,
+      "sessionsWithInHoldFill": 7500,
+      "sessionsWithRequiredCompleteCycles": 7500,
+      "minimumCompleteInHoldCycles": 2,
+      "qualifiedTradingSessions": 7500,
+      "sustainedSameSessions": 7500,
+      "observedActiveFloor": 7500,
+      "observedActivePeak": 7500,
+      "peakHttpInflight": 128,
+      "secondsAtScheduledPopulation": 60.0,
+      "secondsAtObservedPeak": 60.0,
+      "longestWindowAtObservedPeak": {
+        "startNs": 1796675436404913459,
+        "endNs": 1796675496404913459,
+        "seconds": 60.0
+      },
+      "overlapSecondsByActivePopulation": {
+        "7500": 60.0
+      },
+      "holdStartNs": 1796675436404913459,
+      "holdEndNs": 1796675496404913459,
+      "commonHoldSeconds": 60.0,
+      "periodSeconds": 5.0,
+      "maximumActivityGapSeconds": 10.0,
+      "connections": 128,
+      "scheduledDispatchesAfterDeadline": 0,
+      "missingRequestRows": 0,
+      "hold": {
+        "scheduled": 90000,
+        "attempted": 90000,
+        "validated": 90000,
+        "droppedBeforeSend": 0,
+        "failedAttempts": 0,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "errorPctOfAttempted": 0.0,
+        "offeredPerSecond": 1500.0,
+        "attemptedPerSecond": 1500.0,
+        "validatedPerSecond": 1500.0,
+        "attemptLatencyMs": {
+          "samples": 90000,
+          "p50": 3.2675,
+          "p95": 12.938335,
+          "p99": 29.415659,
+          "max": 532.721526
+        },
+        "scheduledToResponseMs": {
+          "samples": 90000,
+          "p50": 3.889188,
+          "p95": 13.92394,
+          "p99": 35.851244,
+          "max": 533.433096
+        },
+        "schedulerDelayMs": {
+          "samples": 90000,
+          "p50": 0.591746,
+          "p95": 1.150765,
+          "p99": 1.799277,
+          "max": 60.516859
+        },
+        "operationCounts": {
+          "book": 15000,
+          "cancel": 22500,
+          "fill": 7500,
+          "order": 22500,
+          "portfolio": 22500
+        },
+        "httpStatusCounts": {
+          "200": 90000
+        },
+        "failureClasses": {},
+        "physicalDispatchesInWindow": 90000,
+        "physicalResponsesInWindow": 90002,
+        "physicalDispatchesPerSecond": 1500.0,
+        "physicalResponsesPerSecond": 1500.033,
+        "latencyForPhysicalDispatchesInWindowMs": {
+          "samples": 90000,
+          "p50": 3.2675,
+          "p95": 12.938335,
+          "p99": 29.415659,
+          "max": 532.721526
+        }
+      },
+      "allSlots": {
+        "scheduled": 180000,
+        "attempted": 180000,
+        "validated": 180000,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "attemptLatencyMs": {
+          "samples": 180000,
+          "p50": 3.229545,
+          "p95": 11.200918,
+          "p99": 24.874377,
+          "max": 636.864493
+        }
+      },
+      "audit": {
+        "activeTraderSessions": 7500,
+        "activity": {
+          "bucketSeconds": 5,
+          "holdEndNs": 1796675496404913459,
+          "holdStartNs": 1796675436404913459,
+          "possibleWindowFillSessions": 7500,
+          "possibleWindowWriters": 7500,
+          "timestampResolutionSeconds": 1,
+          "windowFillSessions": 7277,
+          "windowWriters": 7500,
+          "writersEachMeasuredBucket": [
+            4500,
+            4500,
+            4500,
+            4500,
+            3000,
+            3000,
+            3000,
+            3000,
+            3002,
+            3000,
+            3000,
+            3000
+          ]
+        },
+        "allAttemptOpenOrders": 0,
+        "allAttemptSeedFills": 16500,
+        "attempt": 1,
+        "checks": {
+          "UIDs identify distinct stable sessions within each run": true,
+          "all normal cancellations have a resting command": true,
+          "all private commands belong to the isolated workload": true,
+          "client validated an HTTP success": true,
+          "committed writer matches the scheduled session": true,
+          "common hold is nonempty": true,
+          "cycle indexes lie in scheduled range": true,
+          "definitive HTTP rejections produced no mutations": true,
+          "each cycle has at most one cancellation": true,
+          "each fill receipt has its own 42-cent print and no unrelated execution": true,
+          "each stage mutation is committed once": true,
+          "every client-confirmed mutation is durable": true,
+          "every durable mutation has a raw physical attempt": true,
+          "isolated workload has only autonomous shared rooms": true,
+          "no orphan command or scheduled identity": true,
+          "no unexplained open or recovered orders": true,
+          "normal cancellation is unique and binds its original resting ticket": true,
+          "one scheduled fill intent per session and attempt at 42 cents": true,
+          "one valid identity per scheduled UID": true,
+          "open, cancelled and recovered tickets are disjoint": true,
+          "persisted seed depth and mirrored No book match all fills": true,
+          "private state version equals all unique durable actions": true,
+          "receipt belongs to a persisted session": true,
+          "resting buy is exactly three Yes shares at one cent": true,
+          "schedule contains all target sessions once": true,
+          "scheduled telemetry has one row per mutation": true,
+          "seed ask stock plus visitor Yes stock equals opening ask inventory": true,
+          "seed executions do not exceed original top-level inventory": true,
+          "summary identifies this attempt": true,
+          "visitor cash and actual resting reservations reconcile": true,
+          "visitor cash plus inferred seed proceeds equals opening allocation": true,
+          "visitor share stock and reserved positions reconcile": true,
+          "workload did not trade or add funding in other desks": true
+        },
+        "clientComparison": {
+          "confirmed": 97500,
+          "confirmedMissingFromDatabase": 0,
+          "durable": 97500,
+          "durableWithoutConfirmation": 0,
+          "failedOrUnconfirmed": 0,
+          "physicalAttempts": 97500,
+          "unsentScheduledSlots": 0
+        },
+        "commands": {
+          "cancellations": 45000,
+          "orders": 45000,
+          "outstandingOrders": 0,
+          "recoveryCancellations": 0,
+          "seedFills": 7500
+        },
+        "completeMutationSessions": 7500,
+        "creditConservation": {
+          "availableCents": 9999307000,
+          "deltaCents": 0,
+          "finalCents": 10000000000,
+          "inferredSeedProceedsCents": 693000,
+          "initialCents": 10000000000,
+          "openingCents": 10000000000,
+          "reservedCents": 0
+        },
+        "expectedCommands": {
+          "cancellations": 45000,
+          "orders": 45000,
+          "seedFills": 7500
+        },
+        "failureCounts": {},
+        "fillSessions": 7500,
+        "ok": true,
+        "runId": "peak-dec07",
+        "schema": "lineholt.peak-audit.v1",
+        "shareConservation": {
+          "originalSeedAskShares": 10500000,
+          "remainingSeedAskShares": 10483500,
+          "visitorYesShares": 16500
+        },
+        "stageMutationsComplete": true,
+        "stepSha256": "0d4dcdf59335485f1f6287dfef31e6cd2c10bab1471d3796338927a5410829be",
+        "uniqueSessions": 10000,
+        "users": 7500,
+        "verifiedSessionManifest": true
+      },
+      "fileSha256": {
+        "step.json": "0d4dcdf59335485f1f6287dfef31e6cd2c10bab1471d3796338927a5410829be",
+        "requests.csv.gz": "d123b6427d74ef5b73fd14711c5087c63a92a9020f62c07848530879302012d4",
+        "sessions.csv.gz": "4d223da99ca196826c573a7bb2b91c2c6b6bf9e2b7e3a86903e5d839e62fec1c"
+      },
+      "databaseAuditSha256": "3069f25c124bfa987b201919a7294d614e957ec381a67fafdb399783d058ba43"
+    },
+    {
+      "scheduledUsers": 10000,
+      "attempt": 1,
+      "eligible": true,
+      "nominalFullySustained": true,
+      "integrityOk": true,
+      "integrityIssues": [],
+      "distinctCookieFingerprints": 10000,
+      "sessionsWithInHoldFill": 10000,
+      "sessionsWithRequiredCompleteCycles": 10000,
+      "minimumCompleteInHoldCycles": 2,
+      "qualifiedTradingSessions": 10000,
+      "sustainedSameSessions": 10000,
+      "observedActiveFloor": 10000,
+      "observedActivePeak": 10000,
+      "peakHttpInflight": 124,
+      "secondsAtScheduledPopulation": 60.0,
+      "secondsAtObservedPeak": 60.0,
+      "longestWindowAtObservedPeak": {
+        "startNs": 1796675589886216120,
+        "endNs": 1796675649886216120,
+        "seconds": 60.0
+      },
+      "overlapSecondsByActivePopulation": {
+        "10000": 60.0
+      },
+      "holdStartNs": 1796675589886216120,
+      "holdEndNs": 1796675649886216120,
+      "commonHoldSeconds": 60.0,
+      "periodSeconds": 5.0,
+      "maximumActivityGapSeconds": 10.0,
+      "connections": 128,
+      "scheduledDispatchesAfterDeadline": 0,
+      "missingRequestRows": 0,
+      "hold": {
+        "scheduled": 120000,
+        "attempted": 120000,
+        "validated": 120000,
+        "droppedBeforeSend": 0,
+        "failedAttempts": 0,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "errorPctOfAttempted": 0.0,
+        "offeredPerSecond": 2000.0,
+        "attemptedPerSecond": 2000.0,
+        "validatedPerSecond": 2000.0,
+        "attemptLatencyMs": {
+          "samples": 120000,
+          "p50": 3.126881,
+          "p95": 20.310855,
+          "p99": 35.425722,
+          "max": 1132.210178
+        },
+        "scheduledToResponseMs": {
+          "samples": 120000,
+          "p50": 3.693634,
+          "p95": 21.501684,
+          "p99": 38.64838,
+          "max": 1132.924804
+        },
+        "schedulerDelayMs": {
+          "samples": 120000,
+          "p50": 0.505362,
+          "p95": 1.115801,
+          "p99": 4.024772,
+          "max": 58.587621
+        },
+        "operationCounts": {
+          "book": 20000,
+          "cancel": 30000,
+          "fill": 10000,
+          "order": 30000,
+          "portfolio": 30000
+        },
+        "httpStatusCounts": {
+          "200": 120000
+        },
+        "failureClasses": {},
+        "physicalDispatchesInWindow": 120000,
+        "physicalResponsesInWindow": 120009,
+        "physicalDispatchesPerSecond": 2000.0,
+        "physicalResponsesPerSecond": 2000.15,
+        "latencyForPhysicalDispatchesInWindowMs": {
+          "samples": 120000,
+          "p50": 3.126881,
+          "p95": 20.310855,
+          "p99": 35.425722,
+          "max": 1132.210178
+        }
+      },
+      "allSlots": {
+        "scheduled": 240000,
+        "attempted": 240000,
+        "validated": 240000,
+        "failedSlots": 0,
+        "errorPctOfScheduled": 0.0,
+        "attemptLatencyMs": {
+          "samples": 240000,
+          "p50": 2.868718,
+          "p95": 15.524486,
+          "p99": 33.007896,
+          "max": 1132.210178
+        }
+      },
+      "audit": {
+        "activeTraderSessions": 10000,
+        "activity": {
+          "bucketSeconds": 5,
+          "holdEndNs": 1796675649886216120,
+          "holdStartNs": 1796675589886216120,
+          "possibleWindowFillSessions": 10000,
+          "possibleWindowWriters": 10000,
+          "timestampResolutionSeconds": 1,
+          "windowFillSessions": 9944,
+          "windowWriters": 10000,
+          "writersEachMeasuredBucket": [
+            6003,
+            6000,
+            6000,
+            6000,
+            4000,
+            4000,
+            4000,
+            4000,
+            4000,
+            4000,
+            4000,
+            4000
+          ]
+        },
+        "allAttemptOpenOrders": 0,
+        "allAttemptSeedFills": 26500,
+        "attempt": 1,
+        "checks": {
+          "UIDs identify distinct stable sessions within each run": true,
+          "all normal cancellations have a resting command": true,
+          "all private commands belong to the isolated workload": true,
+          "client validated an HTTP success": true,
+          "committed writer matches the scheduled session": true,
+          "common hold is nonempty": true,
+          "cycle indexes lie in scheduled range": true,
+          "definitive HTTP rejections produced no mutations": true,
+          "each cycle has at most one cancellation": true,
+          "each fill receipt has its own 42-cent print and no unrelated execution": true,
+          "each stage mutation is committed once": true,
+          "every client-confirmed mutation is durable": true,
+          "every durable mutation has a raw physical attempt": true,
+          "isolated workload has only autonomous shared rooms": true,
+          "no orphan command or scheduled identity": true,
+          "no unexplained open or recovered orders": true,
+          "normal cancellation is unique and binds its original resting ticket": true,
+          "one scheduled fill intent per session and attempt at 42 cents": true,
+          "one valid identity per scheduled UID": true,
+          "open, cancelled and recovered tickets are disjoint": true,
+          "persisted seed depth and mirrored No book match all fills": true,
+          "private state version equals all unique durable actions": true,
+          "receipt belongs to a persisted session": true,
+          "resting buy is exactly three Yes shares at one cent": true,
+          "schedule contains all target sessions once": true,
+          "scheduled telemetry has one row per mutation": true,
+          "seed ask stock plus visitor Yes stock equals opening ask inventory": true,
+          "seed executions do not exceed original top-level inventory": true,
+          "summary identifies this attempt": true,
+          "visitor cash and actual resting reservations reconcile": true,
+          "visitor cash plus inferred seed proceeds equals opening allocation": true,
+          "visitor share stock and reserved positions reconcile": true,
+          "workload did not trade or add funding in other desks": true
+        },
+        "clientComparison": {
+          "confirmed": 130000,
+          "confirmedMissingFromDatabase": 0,
+          "durable": 130000,
+          "durableWithoutConfirmation": 0,
+          "failedOrUnconfirmed": 0,
+          "physicalAttempts": 130000,
+          "unsentScheduledSlots": 0
+        },
+        "commands": {
+          "cancellations": 60000,
+          "orders": 60000,
+          "outstandingOrders": 0,
+          "recoveryCancellations": 0,
+          "seedFills": 10000
+        },
+        "completeMutationSessions": 10000,
+        "creditConservation": {
+          "availableCents": 9998887000,
+          "deltaCents": 0,
+          "finalCents": 10000000000,
+          "inferredSeedProceedsCents": 1113000,
+          "initialCents": 10000000000,
+          "openingCents": 10000000000,
+          "reservedCents": 0
+        },
+        "expectedCommands": {
+          "cancellations": 60000,
+          "orders": 60000,
+          "seedFills": 10000
+        },
+        "failureCounts": {},
+        "fillSessions": 10000,
+        "ok": true,
+        "runId": "peak-dec07",
+        "schema": "lineholt.peak-audit.v1",
+        "shareConservation": {
+          "originalSeedAskShares": 10500000,
+          "remainingSeedAskShares": 10473500,
+          "visitorYesShares": 26500
+        },
+        "stageMutationsComplete": true,
+        "stepSha256": "63343b9e3bda3bd005c69016bd5092a6b648658bd3f7ed68de3fd97f522d8c5f",
+        "uniqueSessions": 10000,
+        "users": 10000,
+        "verifiedSessionManifest": true
+      },
+      "fileSha256": {
+        "step.json": "63343b9e3bda3bd005c69016bd5092a6b648658bd3f7ed68de3fd97f522d8c5f",
+        "requests.csv.gz": "e9bd0c413b3ea024d2c1ddfe290c561d07f6bb44b098eff60c725b3c9de18118",
+        "sessions.csv.gz": "2dc640d0a8bb89a3c72cf399aa46023739bc754d64be8dd4d267ed5af3308e4c"
+      },
+      "databaseAuditSha256": "75f59c77717b00ed289c36875f90000c4e35ad32b6e25017fc5fbc7d943b48c2"
+    }
+  ]
+}
