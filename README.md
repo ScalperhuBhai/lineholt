@@ -8,7 +8,7 @@
 
 [![A signed paper order goes from the ticket to a verified local chain receipt](docs/trade-tour.gif)](docs/trade-tour.mp4)
 
-**35 seconds in the local Docker build.** Follow one paper trade from wallet approval to a verified block. [Watch the full-resolution recording](docs/trade-tour.mp4)
+**35-second walkthrough.** The 49-second local Docker session is played at 1.39×. Follow one paper trade from wallet approval to a verified block. [Watch the full-resolution recording](docs/trade-tour.mp4)
 
 ## Try it in 60 seconds
 
@@ -27,6 +27,13 @@ Open **[localhost:8080](http://localhost:8080)**. The first build downloads its 
 ## Trades on Arbitrum
 
 The Rust engine matches paper orders. A separate service batches the fills and posts each execution to the trade tape. The wallet signs the terms of an order. The service pays the test gas. The tape records price, size, direction and pseudonymous participant tags. A signed fill also commits to its signer and order digest. Open a confirmed fill and choose **Verify this fill** to recompute its Merkle proof against the chain. [TradeTape on Arbiscan](https://sepolia.arbiscan.io/address/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) · [Exact source match](https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) · [Contract, fee controls and batch format](contracts/tape/README.md)
+
+**One signed paper trade on the live site.** A browser bought one Yes share at 42¢. Its wallet signed the order, and the Lineholt recorder posted the match in block **336007440**. Open the fill in the terminal or recover the signing address yourself using Python 3. [Inspect the live fill](https://vixitai.com/lineholt/terminal/#tape/0xc93366a7248ea91316b4b10e59a12aea6b4e021132e19aa4a337a39dda434fc2) · [Read the batch on Arbiscan](https://sepolia.arbiscan.io/tx/0x4e23f929eb3571e1189907a2a18b721fa70946f3fd1814e1e971bc9001d060fd) · [Signed order](receipts/trade-order.json)
+
+```sh
+python3 tests/verify_trades.py --tx 0x4e23f929eb3571e1189907a2a18b721fa70946f3fd1814e1e971bc9001d060fd \
+  --witness receipts/trade-order.json
+```
 
 [Desktop proof](docs/images/trade-tape-desktop.png) · [360 px phone proof](docs/images/trade-tape-phone.png)
 
@@ -60,7 +67,11 @@ The Docker terminal settles each new practice session locally. Publishing the tw
 ```mermaid
 flowchart LR
   Browser["Browser · bundled desk and map"] --> Engine["Rust paper engine"]
-  Engine --> DB[("SQLite · balances, books, bids")]
+  Engine --> DB[("SQLite · balances, books, bids, fills")]
+  DB --> Publisher["Bounded batch publisher"]
+  Publisher --> Tape["Arbitrum Sepolia · TradeTape"]
+  Tape --> Proof["Verify fields, wallet and Merkle root"]
+  Proof --> Browser
   Bundle["Archived WFIGS polygon + fixed zone"] --> Verify["Local hash and overlap checks"]
   Verify --> Browser
   Engine --> Capture["Two captured paper settlements"]
@@ -71,6 +82,8 @@ flowchart LR
 [Architecture and API](docs/ARCHITECTURE.md) · [Practice engine](docs/PRACTICE-ENGINE.md)
 
 ## Tested
+
+The current release passed **29 Rust tests**, **14 Solidity tests**, and **eight worker tests**. A fresh Docker clone passed the offline and local chain tours. A signed trade on the hosted terminal also passed browser proof checks at 1440, 390 and 360 pixels. [Release verification](docs/VERIFICATION.md)
 
 The original pilot passed **11 Rust tests**, including a deterministic **1,800-operation conservation test**. The measured public build passed 20 Rust tests, including the independent Los Angeles book, persistence and capacity-profile checks. Run `cargo test --locked` for the current tests. With Docker running, `python3 tests/smoke.py --restart` exercises the public HTTP API, independently recalculates the archived overlap, and checks state across a restart.
 
@@ -83,6 +96,8 @@ The December 7 public clone passed the trade, broker, settlement and evidence to
 The original **synthetic 100-session load exercise** completed **902/902 requests** with **637 ms p95** latency. That measures an automated pilot workload. It provides no count of human users.
 
 For 100k–1M registered accounts, a **design estimate** of 5% visiting in a peak hour and 12 asset reads each gives about 17–167 reads/s. If 10% of those visitors make two orders, average demand is 0.28–2.8 orders/s. The upper-end tenfold burst target is 28 orders/s. The measured workload used 1,000 separate books. Capacity for a million registered accounts or a single heavily traded book remains unmeasured. [Assumptions and test plan](docs/ARCHITECTURE.md#capacity-model)
+
+These load measurements cover the December 7 engine. Capacity of the v0.2.0 publication worker at that workload has not been measured.
 
 ## Roadmap and team
 

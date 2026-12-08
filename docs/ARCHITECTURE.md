@@ -37,3 +37,11 @@ The Docker app writes settlements to its local SQLite ledger and operates offlin
 ## Local capacity profiles
 
 The default `demo` profile retains up to 2,000 active sessions, admits 120 new sessions per rolling minute and holds 384 user-created rooms. A dedicated installation can select `LINEHOLT_CAPACITY=extended` before starting Compose. Its ceilings are 120,000 retained sessions, 20,000 admissions per rolling minute and 1,200 user-created rooms. The SQLite page limit is 65,536 in the default profile and 4,194,304 in the extended profile. These are admission and storage limits. Sustainable throughput and simultaneous users require measurement. Both profiles apply the same order, collateral, participant, per-account action and idempotency checks.
+
+## Wallet orders and execution receipts
+
+The engine validates an EIP-712 order before matching. The signature binds the market, side, outcome, limit, size, nonce, expiry, chain ID and tape address. A unique nonce prevents a signed order from executing twice. Matching, credit movements and fill insertion commit in the same SQLite transaction. Each pseudonymous participant tag uses a secret installation salt. The public API supplies the original wallet evidence for a signed maker or taker.
+
+A separate publisher reads committed fills so network latency and signing never sit in the order path. It keeps one in-flight journal and a contiguous sequence for each market and deployment. It reserves its fee ceiling before submission and checks the actual receipt, logs and block before recording confirmation. An observed practice round may generate automated fills. The tape labels these separately from visitor trades. A local offline fill keeps its original local domain.
+
+The browser validates the selected leaf against the receipt and Merkle root. The Python verifier checks every fill against the batch calldata, the canonical transaction block and the authorized recorder. With a wallet witness it also recomputes the typed digest and calls the EVM recovery precompile. [Wire format and operator settings](../contracts/tape/README.md) · [Verifier](../tests/verify_trades.py)

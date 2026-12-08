@@ -40,6 +40,17 @@
       "creationMatch": "exact_match",
       "runtimeMatch": "exact_match",
       "url": "https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370"
+    },
+    "exampleFill": {
+      "fillId": "0xc93366a7248ea91316b4b10e59a12aea6b4e021132e19aa4a337a39dda434fc2",
+      "txHash": "0x4e23f929eb3571e1189907a2a18b721fa70946f3fd1814e1e971bc9001d060fd",
+      "blockNumber": 336007440,
+      "root": "0xf1d339d170851616f866eeea1456fce03bc8cb5d8f5b0a30fa2009bf114f6f7a",
+      "marketId": "0xfa5b052c47aec6a774b5d1e339b7f1f8ce171ed11e7ede48f11df9a2e18f3383",
+      "seq": 1,
+      "gasUsed": 80581,
+      "feeWei": "1611942324000",
+      "walletWitness": "trade-order.json"
     }
   }
 }

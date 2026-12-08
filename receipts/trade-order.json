@@ -1,0 +1,17 @@
+{
+  "fillId": "0xc93366a7248ea91316b4b10e59a12aea6b4e021132e19aa4a337a39dda434fc2",
+  "order": {
+    "chainId": 421614,
+    "contract": "0xd700880dc7b159a81c7b0f081df7660b6e5c7370",
+    "signer": "0x459f98bd1786e61d9dd7623417b733947fe66308",
+    "digest": "0x334120bd2a00d7e6ae8e317f256c723b66e5926d0a964d27727f7bcbed004ee3",
+    "signature": "0xed525af188e2acda2533b01c1d6f8166aff28a41de325c88789eb818b788dc370a0fc736cac49efeeb838cc300bcc5f4aa63ef312c17104f9cd83345378faeb31c",
+    "nonce": "0x1a88d7cdaaae31ad3c5a6db268aa69abce69b5fe691068ddab985aeed419b5e5",
+    "expiry": 1796728775,
+    "marketId": "0xfa5b052c47aec6a774b5d1e339b7f1f8ce171ed11e7ede48f11df9a2e18f3383",
+    "outcome": 0,
+    "side": 0,
+    "price": 42,
+    "shares": 1
+  }
+}

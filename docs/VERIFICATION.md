@@ -1,5 +1,25 @@
 # Reviewer verification record
 
+## December 8 · Trade tape release
+
+A fresh anonymous clone of commit `9a75b20584015d2189e18f8f3eee100a621a014b` ran on a disposable AWS machine. The default Compose stack passed the trade, broker, settlement, evidence and restart checks. The chain profile produced a wallet-signed fill and a verified local receipt. Stopping and starting both services preserved the block, fill and signature. A separate emulated ARM64 build passed the HTTP tour and restart check. Node verified independent hash vectors and rejected corrupted proofs.
+
+The release candidate `86d253e4087443f9a74c513d6cff8e86555720c2` was also cloned anonymously. Chromium tested both modes at 1440, 390 and 360 pixels. Each tour passed with zero browser exceptions or console errors. The local recording shows 48.8 seconds of browser activity in 35 seconds (1.39×). Rust formatting and Clippy passed, with 29 Rust tests, 14 Foundry unit/fuzz tests and eight publisher regressions. [Docker recording](../docs/trade-tour.mp4) · [Repeat the tour](REVIEWER-TOUR.md)
+
+The live browser tour used Chromium and an ephemeral zero-balance wallet supplied to the browser through EIP-1193. It signed the typed order, matched one Yes share at 42¢, observed pending then confirmed, and checked the receipt from all three viewport sizes. The Python verifier independently compared the transaction input, all emitted fill fields, the batch root and signer using two public Sepolia RPC providers. Execution and publication depend on the matching engine and recorder. The signature proves authorization of the quoted order. [Live transaction](https://sepolia.arbiscan.io/tx/0x4e23f929eb3571e1189907a2a18b721fa70946f3fd1814e1e971bc9001d060fd) · [Wallet witness](../receipts/trade-order.json) · [Verified contract source](https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370)
+
+| Measurement | Result |
+| --- | ---: |
+| Sepolia deployment gas | 595,907 |
+| First signed live fill, gas used | 80,581 |
+| First signed live fill, test ETH paid by the recorder | 0.000001611942324 |
+| Local Anvil, ten signed fills with off-chain recovery | 385,539 gas per batch |
+| Local Anvil, ten signed fills with additional on-chain recovery | 439,885 gas per batch |
+
+The local comparison averages 38,553.9 and 43,988.5 gas per fill. Actual Sepolia fees depend on batch size and network conditions. At the measured one-fill fee, eight batches per day for seven days would cost about **0.00009027 test ETH**. The configured fee budget caps new daily exposure at 0.000045 test ETH, or 0.000315 over seven days. A capped publisher keeps the pending queue. [Reproduce the local gas comparison](../contracts/tape/README.md) · [Arbitrum network and faucet information](https://docs.arbitrum.io/chain-info)
+
+## December 7 · Initial reviewer release
+
 On December 7, 2026, a fresh, anonymous clone of the public Docker release at `b71dd087e86cb3498a570afda0972aad6aa401a7` ran on a temporary Linux AMD64 machine. The tests used isolated demo sessions. [Tested release](https://github.com/ScalperhuBhai/lineholt/commit/b71dd087e86cb3498a570afda0972aad6aa401a7)
 
 | Check | Observed result |
