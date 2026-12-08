@@ -5,7 +5,6 @@ import json
 import re
 import sys
 from pathlib import Path
-from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 MASK = (1 << 64) - 1
@@ -158,11 +157,42 @@ def verify(rpc, chain, address, transaction, requested=None):
             'blockHash':block['hash'], 'marketId':encoded(market), 'firstSeq':first, 'lastSeq':first+count-1,
             'root':encoded(root), 'fills':fills}
 
+def verify_order(rpc, result, witness):
+    """Use the EVM recovery precompile to verify a detached EIP-712 signature."""
+    market = decode(result['marketId'], 32)
+    chain, address = result['chainId'], result['contract']
+    fill = next((f for f in result['fills'] if f['fillId'] == witness['fillId']), None)
+    require(fill is not None, 'order witness belongs to a different batch')
+    order = witness['order']
+    require(order['contract'].lower() == address and order['chainId'] == chain and
+            decode(order['marketId'], 32) == market, 'order domain or market mismatch')
+    domain = keccak(topic('EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)') +
+                    topic('Lineholt') + topic('1') + word(chain) + decode(address, 20).rjust(32, b'\0'))
+    fields = ('outcome','side','price','shares','nonce','expiry')
+    values = [int(str(order[k]), 0) for k in fields]
+    digest = keccak(b'\x19\x01' + domain + keccak(
+        topic('Order(bytes32 marketId,uint8 outcome,uint8 side,uint8 price,uint64 shares,uint256 nonce,uint64 expiry)') +
+        market + b''.join(word(v) for v in values)))
+    require(encoded(digest) == fill['orderDigest'] == order['digest'].lower(), 'typed order digest mismatch')
+    signature = decode(order['signature'],65)
+    v = signature[64]
+    if v < 2:
+        v += 27
+    require(v in (27,28), 'invalid signature recovery ID')
+    recovered = rpc('eth_call', [{'to':encoded((1).to_bytes(20,'big')),
+                                   'data':encoded(digest + word(v) + signature[:64])}, 'latest'])
+    signer = decode(recovered,32)
+    require(any(signer) and not any(signer[:12]) and
+            encoded(signer[12:]) == order['signer'].lower() == fill['signer'], 'wallet signature mismatch')
+    return {'fillId':fill['fillId'], 'signer':fill['signer'], 'orderDigest':encoded(digest),
+            'orderPrice':values[2], 'orderShares':values[3], 'expiry':values[5]}
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument('--tx', help='batch transaction hash')
     group.add_argument('--fill-id', help='indexed fill ID')
+    p.add_argument('--witness', type=Path, help='optional detached wallet order to verify against its fill')
     p.add_argument('--rpc-url', help='read-only RPC, required for local Anvil')
     p.add_argument('--chain-id', type=int, choices=(421614,31337), default=421614)
     p.add_argument('--contract', help='expected TradeTape address, required for local Anvil')
@@ -192,7 +222,10 @@ def main():
                     end = args.to_block if args.to_block is not None else int(rpc('eth_blockNumber', []),16)
                 require(0 <= start <= end, 'invalid lookup range')
                 transaction = find_tx(rpc, address, lookup, start, end)
-            print(json.dumps(verify(rpc, args.chain_id, address, transaction, lookup if args.fill_id else None), indent=2))
+            result = verify(rpc, args.chain_id, address, transaction, lookup if args.fill_id else None)
+            if args.witness:
+                result['walletAuthorization'] = verify_order(rpc, result, json.loads(args.witness.read_text()))
+            print(json.dumps(result, indent=2))
             return
         except (KeyError, ValueError, OSError, RuntimeError) as exc:
             errors.append(str(exc))

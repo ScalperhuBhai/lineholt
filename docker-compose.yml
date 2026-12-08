@@ -15,5 +15,68 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+  anvil:
+    profiles: [chain]
+    image: ghcr.io/foundry-rs/foundry:v1.5.1@sha256:3a70bfa9bd2c732a767bb60d12c8770b40e8f9b6cca28efc4b12b1be81c7f28e
+    entrypoint: [anvil]
+    command:
+      - --host
+      - "::"
+      - --port
+      - "8545"
+      - --chain-id
+      - "31337"
+      - --allow-origin
+      - ${LINEHOLT_ORIGIN:-http://localhost:8080}
+      - --quiet
+      - --block-time
+      - "2"
+      - --state
+      - /chain/state.json
+      - --state-interval
+      - "5"
+    ports:
+      # IPv4-mapped loopback and IPv6 loopback keep the unlocked development node on this laptop.
+      - "[::ffff:7f00:1]:8545:8545"
+      - "[::1]:8545:8545"
+    user: "0:0"
+    volumes:
+      - local-chain:/chain
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, cast, chain-id, --rpc-url, "http://localhost:8545"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  tape:
+    profiles: [chain]
+    build:
+      context: ./contracts
+      dockerfile: Dockerfile.tape
+    command: [local]
+    depends_on:
+      anvil:
+        condition: service_healthy
+      lineholt:
+        condition: service_healthy
+    user: "10001:10001"
+    environment:
+      TAPE_CHAIN_ID: "31337"
+      TAPE_RPC_URL: http://anvil:8545
+      TAPE_DB: /app/data/lineholt.sqlite3
+      TAPE_MIN_BALANCE_WEI: "1000000000000000"
+      TAPE_DAILY_CAP_WEI: "1000000000000000000"
+      TAPE_MAX_TX_PER_DAY: "2880"
+      TAPE_CONFIRMATIONS: "1"
+    volumes:
+      - review-data:/app/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
 volumes:
   review-data:
+  local-chain:
