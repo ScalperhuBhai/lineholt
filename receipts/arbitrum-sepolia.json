@@ -26,5 +26,20 @@
     "creationMatch": "exact_match",
     "runtimeMatch": "exact_match",
     "url": "https://repo.sourcify.dev/421614/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F"
+  },
+  "tradeTape": {
+    "contractAddress": "0xD700880dC7B159a81C7B0f081dF7660b6E5c7370",
+    "deployer": "0xF1B7055D04Fa3D9244e3e823ff9c0404fB32d858",
+    "recorder": "0xa14f2f5Cf10AaB2AeC16CEA201f35FF83bcb6e0B",
+    "deploymentTransaction": "0x5b2d56311d5eb585391919fb9bc7f7a135a652b8ca35966e7eefce675a5554d4",
+    "deploymentBlock": 336003821,
+    "deploymentGasUsed": 595907,
+    "deploymentFeeWei": "11918140000000",
+    "verifiedSource": {
+      "provider": "Sourcify",
+      "creationMatch": "exact_match",
+      "runtimeMatch": "exact_match",
+      "url": "https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370"
+    }
   }
 }
