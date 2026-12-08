@@ -81,6 +81,7 @@ pub(crate) async fn save(
     changes: Changes,
     t: i64,
 ) -> Result<(), Error> {
+    crate::tape::append(db, &r.listing.id, None, &changes.1, t).await?;
     let mut meta = r.meta("", t);
     if r.practice.is_some() && r.result.is_none() {
         crate::practice::publish(db, r, t).await?;
@@ -205,6 +206,9 @@ pub async fn get_room(
     validate_id(&id)?;
     let t = now();
     let v = viewer(&app.db, &h, t).await?;
+    if id.starts_with("7072616374696365") {
+        crate::practice::observe(&app, t).await?;
+    }
     expire_due(&app.db, t).await?;
     let mut tx = app.db.begin().await?;
     let r = load(&mut tx, &id).await?;
@@ -306,6 +310,7 @@ enum Operation {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Request {
+    wallet: Option<crate::tape::Wallet>,
     request_id: String,
     expected_version: Option<i64>,
     #[serde(flatten)]
@@ -453,7 +458,10 @@ pub async fn action(
     let req: Request = posted_json(&app, &h, body)?;
     let t = now();
     let v = viewer(&app.db, &h, t).await?;
-    let hash = digest(&id, &req.operation)?;
+    let hash = crate::tape::command_digest(digest(&id, &req.operation)?, req.wallet.as_ref())?;
+    if id.starts_with("7072616374696365") {
+        crate::practice::observe(&app, t).await?;
+    }
     expire_due(&app.db, t).await?;
     let mut tx = app.db.begin_with("BEGIN IMMEDIATE").await?;
     let t = now();
@@ -483,10 +491,16 @@ pub async fn action(
             ));
         }
         let mut changes = Changes::default();
+        let order = match &req.operation {
+            Operation::Order(order) => Some(*order),
+            _ => None,
+        };
+        let auth =
+            crate::tape::authorize(&mut tx, &v.owner, &id, order, req.wallet.as_ref(), t).await?;
         match req.operation {
             Operation::Order(order) => {
                 let w = wallet(&mut tx, &v.owner).await?;
-                r.trade(&v.owner, order, &w, t, &mut changes)?;
+                r.trade_authorized(&v.owner, order, &w, t, &mut changes, auth)?;
             }
             Operation::Cancel { order_id } => r.cancel(&v.owner, order_id, &mut changes)?,
             Operation::Resolve { result } => {

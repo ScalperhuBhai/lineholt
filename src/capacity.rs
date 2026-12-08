@@ -32,10 +32,24 @@ fn named(name: &str) -> Result<Capacity, &'static str> {
     }
 }
 
+fn storage_limit(mut capacity: Capacity, mib: &str) -> Result<Capacity, &'static str> {
+    let value = mib
+        .parse::<u32>()
+        .ok()
+        .filter(|v| (256..=16_384).contains(v))
+        .ok_or("LINEHOLT_DB_MAX_MIB must be between 256 and 16384")?;
+    capacity.database_pages = value * 256;
+    Ok(capacity)
+}
 pub(crate) fn configure() -> Result<(), Box<dyn std::error::Error>> {
     let capacity = match std::env::var("LINEHOLT_CAPACITY") {
         Ok(name) => named(&name)?,
         Err(std::env::VarError::NotPresent) => DEMO,
+        Err(error) => return Err(error.into()),
+    };
+    let capacity = match std::env::var("LINEHOLT_DB_MAX_MIB") {
+        Ok(mib) => storage_limit(capacity, &mib)?,
+        Err(std::env::VarError::NotPresent) => capacity,
         Err(error) => return Err(error.into()),
     };
     ACTIVE
@@ -74,5 +88,13 @@ mod tests {
             (120_000, 20_000, 1_200, 4_194_304)
         );
         assert!(named("unlimited").is_err());
+        let capped = storage_limit(demo, "2048").unwrap();
+        assert_eq!(capped.database_pages, 524288);
+        assert_eq!(
+            (capped.sessions, capped.starts_per_minute, capped.rooms),
+            (demo.sessions, demo.starts_per_minute, demo.rooms)
+        );
+        assert!(storage_limit(demo, "255").is_err());
+        assert!(storage_limit(demo, "16385").is_err());
     }
 }

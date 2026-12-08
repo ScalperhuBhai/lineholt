@@ -36,7 +36,18 @@ pub(crate) async fn publish(conn: &mut SqliteConnection, room: &Room, t: i64) ->
     .await?;
     Ok(())
 }
+pub async fn observe(app: &Shared, t: i64) -> Result<(), Error> {
+    // A request can advance only the present slot. Concurrent viewers share a single update.
+    let slot = t.div_euclid(TICK);
+    let mut last = app.practice_slot.lock().await;
+    if last.is_none_or(|cached| slot > cached) {
+        advance(&app.db, t).await?;
+        *last = Some(slot);
+    }
+    Ok(())
+}
 pub async fn feed(State(app): State<Shared>) -> Result<Json<Value>, Error> {
+    observe(&app, now()).await?;
     let snapshot: Option<String> =
         sqlx::query_scalar("SELECT feed FROM practice_live WHERE singleton=1")
             .fetch_optional(&app.db)
@@ -48,6 +59,40 @@ pub async fn feed(State(app): State<Shared>) -> Result<Json<Value>, Error> {
     .map_err(storage_error)?;
     feed["serverTime"] = now().into();
     Ok(Json(feed))
+}
+async fn settle(tx: &mut SqliteConnection, room: &mut Room, t: i64) -> Result<(), Error> {
+    let result = room
+        .practice
+        .as_ref()
+        .ok_or(Error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Practice round state is unavailable.",
+        ))?
+        .outcome();
+    let mut changes = Changes::default();
+    room.settle(result, &mut changes)?;
+    room.version += 1;
+    room.practice.as_mut().expect("round settled").updated_at = t;
+    community::save(tx, room, changes, t).await?;
+    Ok(())
+}
+pub async fn settle_due(pool: &SqlitePool, t: i64) -> Result<(), Error> {
+    let id: Option<String> = sqlx::query_scalar(
+        "SELECT r.id FROM practice_live p JOIN community_rooms r ON r.id=p.room
+        WHERE p.singleton=1 AND r.settled=0 AND r.close_at<=?",
+    )
+    .bind(t)
+    .fetch_optional(pool)
+    .await?;
+    if let Some(id) = id {
+        let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
+        let mut room = community::load(&mut tx, &id).await?;
+        if room.result.is_none() && room.listing.close_at <= t {
+            settle(&mut tx, &mut room, t).await?;
+        }
+        tx.commit().await?;
+    }
+    Ok(())
 }
 pub async fn advance(pool: &SqlitePool, t: i64) -> Result<(), Error> {
     let start = t.div_euclid(HOUR) * HOUR;
@@ -64,20 +109,8 @@ pub async fn advance(pool: &SqlitePool, t: i64) -> Result<(), Error> {
         }
         if room.listing.created_at == start {
             active = Some(room);
-        } else {
-            let result = room
-                .practice
-                .as_ref()
-                .ok_or(Error(
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Practice round state is unavailable.",
-                ))?
-                .outcome();
-            let mut changes = Changes::default();
-            room.settle(result, &mut changes)?;
-            room.version += 1;
-            room.practice.as_mut().expect("round settled").updated_at = t;
-            community::save(&mut tx, &room, changes, t).await?;
+        } else if room.result.is_none() {
+            settle(&mut tx, &mut room, t).await?;
         }
     }
     let mut room = match active {

@@ -1,3 +1,4 @@
+use crate::tape::{Authorization, Matched};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,7 +38,7 @@ impl Outcome {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(
     tag = "type",
     rename_all = "lowercase",
@@ -225,6 +226,8 @@ pub struct Market {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Order {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorization: Option<Authorization>,
     pub id: i64,
     pub side: Side,
     pub outcome: Outcome,
@@ -281,6 +284,8 @@ pub struct Entry {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Terminal {
+    #[serde(skip)]
+    pub matches: Vec<Matched>,
     pub version: i64,
     pub account: Account,
     pub market: Market,
@@ -303,6 +308,7 @@ impl Terminal {
         };
         placement.refresh();
         Self {
+            matches: vec![],
             version: 1,
             account: Account {
                 available: 1_000_000,
@@ -323,14 +329,45 @@ impl Terminal {
         }
     }
 
+    #[cfg(test)]
     pub fn apply(&mut self, a: &Action, now: i64) -> Result<(), &'static str> {
+        self.apply_authorized(a, now, None)
+    }
+    pub fn apply_authorized(
+        &mut self,
+        a: &Action,
+        now: i64,
+        auth: Option<Authorization>,
+    ) -> Result<(), &'static str> {
+        if !matches!(a, Action::Cancel { .. })
+            && self.orders.iter().any(|o| {
+                o.authorization
+                    .as_ref()
+                    .is_some_and(|v| v.expiry <= now as u64)
+            })
+        {
+            for order in std::mem::take(&mut self.orders) {
+                if order
+                    .authorization
+                    .as_ref()
+                    .is_some_and(|v| v.expiry <= now as u64)
+                {
+                    self.release(&order)
+                } else {
+                    self.orders.push(order)
+                }
+            }
+        }
         let (kind, text) = match *a {
             Action::Order {
                 side,
                 outcome,
                 price,
                 quantity,
-            } => ("order", self.order(side, outcome, price, quantity, now)?),
+            } => (
+                "order",
+                self.order(side, outcome, price, quantity, now, auth)?,
+            ),
             Action::Cancel { order_id } => {
                 let idx = self
                     .orders
@@ -406,6 +443,7 @@ impl Terminal {
         price: i64,
         quantity: i64,
         now: i64,
+        auth: Option<Authorization>,
     ) -> Result<String, &'static str> {
         if self.market.result.is_some() {
             return Err("This replay has settled. Reset to open another paper session.");
@@ -444,11 +482,22 @@ impl Terminal {
             }
         }
         for trade in trades {
+            self.matches.push(Matched {
+                outcome,
+                side,
+                price: outcome.price(trade.price),
+                shares: trade.quantity,
+                maker: "@seed".into(),
+                taker: "@viewer".into(),
+                maker_auth: None,
+                taker_auth: auth.clone(),
+            });
             self.market.last_price = trade.price;
             append_trade(&mut self.market.chart, trade);
         }
         if remaining > 0 {
             self.orders.push(Order {
+                authorization: auth,
                 id: self.version + 1,
                 side,
                 outcome,
@@ -508,6 +557,20 @@ impl Terminal {
                 quantity: filled,
             },
         );
+        self.matches.push(Matched {
+            outcome: order.outcome,
+            side: if order.side == Side::Buy {
+                Side::Sell
+            } else {
+                Side::Buy
+            },
+            price: order.price,
+            shares: filled,
+            maker: "@viewer".into(),
+            taker: "@scenario".into(),
+            maker_auth: order.authorization.clone(),
+            taker_auth: None,
+        });
         order.remaining -= filled;
         let text = format!(
             "Scenario counterparty filled {filled} {} shares at {}¢.",

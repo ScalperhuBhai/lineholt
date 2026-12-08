@@ -95,16 +95,7 @@ pub async fn action(
             "Use the broker placement desk for a paper indication.",
         ));
     }
-    let state = store::apply_to(
-        &app.db,
-        BookKind::Featured,
-        token,
-        &req.request_id,
-        &req.action,
-        req.expected_version,
-        now(),
-    )
-    .await?;
+    let state = store::apply_signed(&app.db, BookKind::Featured, token, &req, now()).await?;
     view(&app.db, state).await
 }
 

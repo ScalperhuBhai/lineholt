@@ -1,5 +1,6 @@
 use crate::engine::{append_trade, Book, Level, Outcome, ResultFixture, Shares, Side, TradePoint};
 use crate::store::Error;
+use crate::tape::{Authorization, Matched};
 use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -19,7 +20,7 @@ pub struct Cash {
     pub reserved: i64,
 }
 #[derive(Default)]
-pub struct Changes(pub BTreeMap<String, Cash>);
+pub struct Changes(pub BTreeMap<String, Cash>, pub Vec<Matched>);
 #[derive(Debug, Copy, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LimitOrder {
@@ -37,6 +38,8 @@ struct Position {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Ticket {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    authorization: Option<Authorization>,
     pub id: i64,
     pub side: Side,
     pub outcome: Outcome,
@@ -154,6 +157,7 @@ impl Room {
         quantity: i64,
     ) -> Ticket {
         Ticket {
+            authorization: None,
             id: self.next_id,
             owner: owner.into(),
             side,
@@ -299,6 +303,32 @@ impl Room {
         now: i64,
         c: &mut Changes,
     ) -> Result<(), Error> {
+        self.trade_authorized(owner, order, w, now, c, None)
+    }
+    pub fn trade_authorized(
+        &mut self,
+        owner: &str,
+        order: LimitOrder,
+        w: &Cash,
+        now: i64,
+        c: &mut Changes,
+        auth: Option<Authorization>,
+    ) -> Result<(), Error> {
+        let released_before = c.0.get(owner).map_or(0, |v| v.available);
+        let expired: Vec<_> = self
+            .orders
+            .iter()
+            .filter(|o| {
+                o.authorization
+                    .as_ref()
+                    .is_some_and(|a| a.expiry <= now as u64)
+            })
+            .map(|o| (o.owner.clone(), o.id))
+            .collect();
+        for (other, id) in expired {
+            self.cancel(&other, id, c)?;
+        }
+        let released = c.0.get(owner).map_or(0, |v| v.available) - released_before;
         let LimitOrder {
             side,
             outcome,
@@ -317,7 +347,7 @@ impl Room {
         }
         let empty = Position::default();
         let pos = self.participants.get(owner).unwrap_or(&empty);
-        if side == Side::Buy && w.available < price * qty {
+        if side == Side::Buy && w.available + released < price * qty {
             return Err(invalid(
                 "There are too few available community paper credits.",
             ));
@@ -326,6 +356,7 @@ impl Room {
             return Err(invalid("There are too few available shares to sell."));
         }
         let mut taker = self.ticket(owner, side, outcome, price, qty);
+        taker.authorization = auth;
         let mut matching = Vec::new();
         for (i, m) in self
             .orders
@@ -372,6 +403,16 @@ impl Room {
             let maker = self.orders[i].clone();
             let filled = maker.remaining.min(taker.remaining);
             let yes = maker.yes();
+            c.1.push(Matched {
+                outcome: taker.outcome,
+                side: taker.side,
+                price: taker.outcome.price(yes),
+                shares: filled,
+                maker: maker.owner.clone(),
+                taker: taker.owner.clone(),
+                maker_auth: maker.authorization.clone(),
+                taker_auth: taker.authorization.clone(),
+            });
             self.fill(&maker, yes, filled, c);
             self.fill(&taker, yes, filled, c);
             if maker.side == taker.side {

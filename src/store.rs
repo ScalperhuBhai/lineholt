@@ -50,13 +50,27 @@ pub async fn open(path: &Path) -> Result<SqlitePool, sqlx::Error> {
         .foreign_keys(true)
         .synchronous(SqliteSynchronous::Normal)
         .busy_timeout(Duration::from_secs(4))
-        .pragma("journal_size_limit", "8388608")
-        .pragma(
-            "max_page_count",
-            crate::capacity::current().database_pages.to_string(),
-        );
+        .pragma("journal_size_limit", "8388608");
+    let bytes = i64::from(crate::capacity::current().database_pages) * 4096;
     let db = SqlitePoolOptions::new()
         .max_connections(3)
+        .after_connect(move |conn, _| {
+            Box::pin(async move {
+                let size: i64 = sqlx::query_scalar("PRAGMA page_size")
+                    .fetch_one(&mut *conn)
+                    .await?;
+                let max = bytes / size;
+                let installed: i64 = sqlx::query_scalar(&format!("PRAGMA max_page_count={max}"))
+                    .fetch_one(conn)
+                    .await?;
+                if installed != max {
+                    return Err(sqlx::Error::Protocol(
+                        "Existing database exceeds its configured storage limit".into(),
+                    ));
+                }
+                Ok(())
+            })
+        })
         .acquire_timeout(Duration::from_secs(5))
         .connect_with(options)
         .await?;
@@ -74,6 +88,7 @@ pub async fn open(path: &Path) -> Result<SqlitePool, sqlx::Error> {
     )
     .execute(&db)
     .await?;
+    crate::tape::init(&db).await?;
     crate::community::init(&db).await?;
     crate::practice::init(&db).await?;
     Ok(db)
@@ -172,6 +187,7 @@ impl BookKind {
         }
     }
 }
+#[cfg(test)]
 pub async fn apply(
     db: &SqlitePool,
     token: &str,
@@ -191,6 +207,7 @@ pub async fn apply(
     )
     .await
 }
+#[cfg(test)]
 pub async fn apply_to(
     db: &SqlitePool,
     book: BookKind,
@@ -200,6 +217,26 @@ pub async fn apply_to(
     expected_version: Option<i64>,
     now: i64,
 ) -> Result<Terminal, Error> {
+    let command = crate::Command {
+        request_id: request_id.into(),
+        action: action.clone(),
+        expected_version,
+        wallet: None,
+    };
+    apply_signed(db, book, token, &command, now).await
+}
+pub async fn apply_signed(
+    db: &SqlitePool,
+    book: BookKind,
+    token: &str,
+    command: &crate::Command,
+    now: i64,
+) -> Result<Terminal, Error> {
+    let request_id = command.request_id.as_str();
+    let action = &command.action;
+    let expected_version = command.expected_version;
+    let wallet = command.wallet.as_ref();
+    let clock = std::time::Instant::now();
     if request_id.is_empty()
         || request_id.len() > 80
         || !request_id
@@ -218,7 +255,9 @@ pub async fn apply_to(
     };
     let digest =
         Sha256::digest(serde_json::to_vec(&(scope, action)).map_err(storage_error)?).to_vec();
+    let digest = crate::tape::command_digest(digest, wallet)?;
     let mut tx = db.begin_with("BEGIN IMMEDIATE").await?;
+    let now = now + clock.elapsed().as_secs() as i64;
     let saved: Option<String> = sqlx::query_scalar(book.select())
         .bind(&id)
         .bind(now)
@@ -233,7 +272,13 @@ pub async fn apply_to(
             .fetch_optional(&mut *tx)
             .await?;
     if let Some(d) = previous {
-        if d != digest {
+        // Earlier private installations stored the unscoped Mesa request digest.
+        // Accept it only for an identical unsigned Mesa retry.
+        let legacy = matches!(book, BookKind::Mesa)
+            && wallet.is_none()
+            && d != digest
+            && d[..] == Sha256::digest(serde_json::to_vec(action).map_err(storage_error)?)[..];
+        if d != digest && !legacy {
             return Err(Error(
                 StatusCode::CONFLICT,
                 "That request ID already belongs to another action.",
@@ -268,9 +313,27 @@ pub async fn apply_to(
         ));
     }
 
+    let owner = hex::encode(&id);
+    let order = match *action {
+        Action::Order {
+            side,
+            outcome,
+            price,
+            quantity,
+        } => Some(crate::community_book::LimitOrder {
+            side,
+            outcome,
+            price,
+            quantity,
+        }),
+        _ => None,
+    };
+    let auth = crate::tape::authorize(&mut tx, &owner, scope, order, wallet, now).await?;
     state
-        .apply(action, now)
+        .apply_authorized(action, now, auth)
         .map_err(|msg| Error(StatusCode::UNPROCESSABLE_ENTITY, msg))?;
+    crate::tape::append(&mut tx, scope, Some(&owner), &state.matches, now).await?;
+    state.matches.clear();
     sqlx::query(book.update())
         .bind(serde_json::to_string(&state).map_err(storage_error)?)
         .bind(&id)

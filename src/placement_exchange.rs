@@ -600,6 +600,8 @@ mod tests {
         init(&db).await.unwrap();
         let service = Arc::new(crate::App {
             db: db.clone(),
+            cookie_path: "/",
+            practice_slot: Default::default(),
             origin: "http://localhost:8080".into(),
             assets: HashMap::new(),
         });

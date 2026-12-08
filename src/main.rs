@@ -7,6 +7,7 @@ mod featured;
 mod placement_exchange;
 mod practice;
 mod store;
+mod tape;
 
 use axum::{
     body::Bytes,
@@ -33,6 +34,8 @@ const COOKIE: &str = "lineholt_session";
 struct App {
     db: SqlitePool,
     origin: String,
+    cookie_path: &'static str,
+    practice_slot: tokio::sync::Mutex<Option<i64>>,
     assets: assets::Assets,
 }
 type Shared = Arc<App>;
@@ -84,6 +87,7 @@ struct Empty {}
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Command {
+    wallet: Option<tape::Wallet>,
     request_id: String,
     expected_version: Option<i64>,
     #[serde(flatten)]
@@ -105,7 +109,8 @@ async fn session(
             ""
         };
         let value = format!(
-            "{COOKIE}={token}; Path=/; Max-Age={}; HttpOnly; SameSite=Strict{secure}",
+            "{COOKIE}={token}; Path={}; Max-Age={}; HttpOnly; SameSite=Strict{secure}",
+            app.cookie_path,
             store::SESSION_SECONDS
         );
         r.headers_mut().insert(
@@ -127,12 +132,11 @@ async fn action(
 ) -> Result<Json<Terminal>, Error> {
     let req: Command = posted_json(&app, &headers, body)?;
     Ok(Json(
-        store::apply(
+        store::apply_signed(
             &app.db,
+            store::BookKind::Mesa,
             cookie(&headers).ok_or(store::UNAUTHORIZED)?,
-            &req.request_id,
-            &req.action,
-            req.expected_version,
+            &req,
             now(),
         )
         .await?,
@@ -212,28 +216,43 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
     }
+    let cookie_path = match env::var("LINEHOLT_COOKIE_PATH").as_deref() {
+        Ok("/") | Err(env::VarError::NotPresent) => "/",
+        Ok("/lineholt") => "/lineholt",
+        _ => return Err("LINEHOLT_COOKIE_PATH must be / or /lineholt".into()),
+    };
     let app = Arc::new(App {
         db: store::open(&path).await?,
         origin,
+        cookie_path,
+        practice_slot: Default::default(),
         assets: assets::load(&directory)?,
     });
+    tape::configure_live(
+        &app.db,
+        env::var("LINEHOLT_TAPE_CHAIN_ID").ok(),
+        env::var("LINEHOLT_TAPE_CONTRACT").ok(),
+    )
+    .await
+    .map_err(|e| e.1)?;
     placement_exchange::init(&app.db).await?;
     featured::seed(&app.db).await.map_err(|e| e.1)?;
-    practice::advance(&app.db, now()).await.map_err(|e| e.1)?;
     let runner = app.db.clone();
     tokio::spawn(async move {
-        let mut cadence =
-            tokio::time::interval(std::time::Duration::from_secs(practice::TICK as u64));
+        let mut cadence = tokio::time::interval(std::time::Duration::from_secs(60));
         cadence.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             cadence.tick().await;
-            if let Err(error) = practice::advance(&runner, now()).await {
-                eprintln!("Practice round update: {}", error.1);
+            if let Err(error) = practice::settle_due(&runner, now()).await {
+                eprintln!("Practice round settlement: {}", error.1);
             }
         }
     });
     let endpoints = Router::new()
         .merge(placement_exchange::routes())
+        .route("/api/tape", get(tape::list))
+        .route("/api/tape/{id}", get(tape::detail))
+        .route("/api/wallet/prepare", post(tape::prepare))
         .route("/healthz", get(health))
         .route("/api/session", post(session))
         .route("/api/featured", get(featured::state))

@@ -6,6 +6,8 @@ use std::{collections::HashMap, sync::Arc};
 async fn app(path: &std::path::Path) -> Shared {
     Arc::new(App {
         db: store::open(path).await.unwrap(),
+        cookie_path: "/",
+        practice_slot: Default::default(),
         origin: "http://localhost:8080".into(),
         assets: HashMap::new(),
     })
