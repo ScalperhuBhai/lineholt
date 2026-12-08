@@ -1,5 +1,23 @@
 # Three-minute reviewer tour
 
+## Sign a paper order and verify the fill
+
+From the checkout, run `docker compose --profile chain up`. Open [localhost:8080](http://localhost:8080). Allow the local chain a few seconds to deploy the tape. The trade tape identifies the connected network.
+
+1. Open the seeded Los Angeles market and buy one Yes share at 42¢. In the order review, choose the local funded development account and authorize the typed order.
+2. In Positions or Activity, follow the fill to **Trade tape**. Look for **Pending**, then **Confirmed**. Open the fill and select **Verify this fill**. The browser reads the transaction and checks the emitted fields and the path to the batch root.
+3. Copy the local contract and transaction from the fill. From the checkout, run
+
+```sh
+python3 tests/verify_trades.py --chain-id 31337 --rpc-url http://localhost:8545 \
+  --contract "$TAPE_CONTRACT" --tx "$BATCH_TX"
+```
+
+Anvil’s accounts are development accounts for this laptop. The publisher uses a separate local signer. Restarting both services preserves the chain and the database in named volumes. To run a completely offline copy after the chain tour, stop the chain project with `docker compose --profile chain down` and start a separate project with `docker compose -p lineholt-offline up`. The existing chain project retains its receipt history.
+
+On the live terminal, connect a wallet on Arbitrum Sepolia to sign a paper order. The wallet needs no test ETH for that signature. The Lineholt service pays the fee to publish a batch. Gas and daily publication limits appear in the tape when they delay confirmation.
+
+
 Start `docker compose up` in the repository. After the first build, open [localhost:8080](http://localhost:8080). Each browser profile has its own LA rehearsal. A new private browsing session is convenient for repeating the first trade.
 
 ## 1. Trade the Los Angeles rehearsal

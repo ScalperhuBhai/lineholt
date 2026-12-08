@@ -28,6 +28,8 @@ Open **[localhost:8080](http://localhost:8080)**. The first build downloads its 
 
 The Rust engine matches paper orders. A separate service batches the fills and posts each execution to the trade tape. The wallet signs the terms of an order. The service pays the test gas. The tape records price, size, direction and pseudonymous participant tags. A signed fill also commits to its signer and order digest. Open a confirmed fill and choose **Verify this fill** to recompute its Merkle proof against the chain. [TradeTape on Arbiscan](https://sepolia.arbiscan.io/address/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) · [Exact source match](https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) · [Contract, fee controls and batch format](contracts/tape/README.md)
 
+[Desktop proof](docs/images/trade-tape-desktop.png) · [360 px phone proof](docs/images/trade-tape-phone.png)
+
 The local network uses **chain 31337**. The public tape uses **Arbitrum Sepolia, chain 421614**. Each deployment has its own sequence for each market. A fill shows pending until its transaction confirms. A gas pause keeps pending trades in the queue. Paper credits have no cash value and the broker exercise binds no coverage.
 
 ## Paper markets and evidence

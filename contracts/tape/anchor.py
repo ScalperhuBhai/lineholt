@@ -27,7 +27,7 @@ class RPC:
     def __call__(self, method, *params):
         body = json.dumps({'jsonrpc':'2.0','id':1,'method':method,'params':params}).encode()
         try:
-            with urlopen(Request(self.url,body,{'Content-Type':'application/json'}),timeout=25) as response:
+            with urlopen(Request(self.url,body,{'Content-Type':'application/json','User-Agent':'Lineholt-TradeTape/2'}),timeout=25) as response:
                 reply = json.load(response)
         except (OSError, URLError, ValueError):
             raise RpcError(f'{method} unavailable') from None
