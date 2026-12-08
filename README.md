@@ -1,51 +1,42 @@
-# One bid closes a $300,000 gap on a $1 million coverage request — try it in 60 seconds.
+# Lineholt
 
-**Lineholt is a paper demo.** Sit at an underwriting desk, trade a wildfire event, or verify a settlement against an archived fire perimeter. Every credit is worthless practice money. The California dwelling and its coverage request are fictional.
+**Lineholt is a trading platform for insurance risk. Open bids set the price of risk, the market Tim Draper publicly asked builders to create.** Start with the **$300,000** still open on a fictional California home. Quote that coverage yourself, or trade Yes and No shares on an insured event. [Draper’s original request](https://x.com/TimDraper/status/2123461596399940061)
 
-![CI workflow pending](https://img.shields.io/badge/CI-workflow%20pending-lightgrey) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![CI workflow pending](https://img.shields.io/badge/CI-workflow%20pending-lightgrey) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Arbitrum Sepolia live](https://img.shields.io/badge/Arbitrum%20Sepolia-live-165f54)](https://sepolia.arbiscan.io/address/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) [![Source verified](https://img.shields.io/badge/Sourcify-exact%20match-165f54)](https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370)
 
-[Live paper pilot](https://vixitai.com/lineholt/) · [Hosted trading terminal](https://vixitai.com/lineholt/terminal/) · [Reviewer tour](docs/REVIEWER-TOUR.md)
+[Open the terminal](https://vixitai.com/lineholt/terminal/) · [Visit Lineholt](https://vixitai.com/lineholt/) · [Reviewer tour](docs/REVIEWER-TOUR.md)
 
-## Inside the local demo
+[![A signed paper order goes from the ticket to a verified local chain receipt](docs/trade-tour.gif)](docs/trade-tour.mp4)
 
-These screenshots come from independent desktop and phone sessions in the Docker build. Select a thumbnail for the full image.
+**35 seconds in the local Docker build.** Follow one paper trade from wallet approval to a verified block. [Watch the full-resolution recording](docs/trade-tour.mp4)
 
-| Screen | Desktop | Phone |
-| --- | --- | --- |
-| Los Angeles trade · 80 shares filled, 20 resting | [<img src="docs/images/trading-desktop.png" alt="Desktop trading screen with a partial fill" width="350">](docs/images/trading-desktop.png) | [<img src="docs/images/trading-phone.png" alt="Phone trading screen" width="82">](docs/images/trading-phone.png) |
-| Broker placement · $1 million fully indicated | [<img src="docs/images/placement-desktop.png" alt="Completed fictional coverage placement" width="350">](docs/images/placement-desktop.png) | [<img src="docs/images/placement-phone.png" alt="Phone placement desk" width="82">](docs/images/placement-phone.png) |
-| Mesa settlement · verified evidence and Void replay | [<img src="docs/images/evidence-desktop.png" alt="Archived footprint and Void disposition" width="350">](docs/images/evidence-desktop.png) | [<img src="docs/images/evidence-phone.png" alt="Phone settlement and evidence screen" width="82">](docs/images/evidence-phone.png) |
+## Try it in 60 seconds
 
-## Quickstart
-
-With Git and Docker Compose v2 installed, paste this command:
+Install Docker with Compose v2. From a shell, run
 
 ```sh
 git clone https://github.com/ScalperhuBhai/lineholt.git && cd lineholt && docker compose up
 ```
 
-Open **[localhost:8080](http://localhost:8080)**. The first build downloads Rust dependencies and base images. After the build, the demo runs offline. It seeds the book and local evidence automatically. You need no account, wallet, API key or faucet. The 60-second bid starts when the desk opens.
+Open **[localhost:8080](http://localhost:8080)**. The first build downloads its dependencies. The default stack then runs offline with practice credits, an order book and archived evidence. For a local blockchain on the same laptop, run `docker compose --profile chain up` from the checkout. The first chain build also needs internet. Anvil supplies a funded development wallet and the terminal shows the transaction, batch and proof. No faucet or wallet installation is required for either tour.
 
-### Three-minute reviewer tour
+1. **Trade an insured event.** In a fresh Los Angeles book, buy one Yes share at 42¢. Check Activity for the execution. In chain mode, sign with the development wallet and follow your fill into the trade tape.
+2. **Fill a placement.** Open Broker placement. Two desks offered $700,000 of a $1 million request. Bid the remaining $300,000 at 3.50%. See who supplied each line and how the annual premium is calculated.
+3. **Check a settlement.** Open Evidence. Replay the archived Mesa wildfire observation and compare the result with the public settlement receipt. For a different peril, use Create event to specify a question, source and settlement rule.
 
-1. **Trade.** In the Los Angeles rehearsal, buy **100 Yes at 42¢**. The seed desk sells you 80. Cancel the remaining 20, then sell 10 Yes at 40¢. On a fresh book, the 20 resting shares reserved 8.40 credits until cancellation.
-2. **Fill the broker’s gap.** Open **Broker placement**. Add **$300,000 at 3.50%**. Two earlier desks indicated $700,000. The result is **$1 million fully indicated and $32,500 per year** before taxes and fees.
-3. **Settle and check.** Rehearse a Los Angeles outcome using its fictional observations. Open **Evidence** for the separate Mesa case. Verify the archived perimeter and zone hashes. Mesa recorded 0.9014 hectares against a one-hectare threshold, with incomplete observations. Apply **Void**. Each side pays 50 paper cents per share.
-4. **Write a market.** Select **Create event**, enter a Yes/No question, a future close time, evidence and a resolution rule. Open it from the catalog. A second browser profile can visit the same shared market with its own paper balance.
+## Trades on Arbitrum
 
-After updating an existing checkout, use `docker compose up --build` to rebuild the image. The named volume keeps state across `docker compose down` and `docker compose up`. To erase this checkout’s demo data and reseed, run `docker compose down -v`, then `docker compose up`. [Click-by-click instructions](docs/REVIEWER-TOUR.md)
+The Rust engine matches paper orders. A separate service batches the fills and posts each execution to the trade tape. The wallet signs the terms of an order. The service pays the test gas. The tape records price, size, direction and pseudonymous participant tags. A signed fill also commits to its signer and order digest. Open a confirmed fill and choose **Verify this fill** to recompute its Merkle proof against the chain. [TradeTape on Arbiscan](https://sepolia.arbiscan.io/address/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) · [Exact source match](https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) · [Contract, fee controls and batch format](contracts/tape/README.md)
 
-**Without Docker:** Install a current stable Rust toolchain, a C compiler and standard build tools. From the checkout root run `cargo run --locked` and open the same localhost URL. The server serves the bundled `web/` directory and creates its database under `data/`. For subsequent disconnected builds with dependencies already cached, use `cargo run --locked --offline`.
+The local network uses **chain 31337**. The public tape uses **Arbitrum Sepolia, chain 421614**. Each deployment has its own sequence for each market. A fill shows pending until its transaction confirms. A gas pause keeps pending trades in the queue. Paper credits have no cash value and the broker exercise binds no coverage.
 
-## What Lineholt does
+## Paper markets and evidence
 
-**Placement auction.** A broker brings the coverage gap. Underwriting desks indicate a share of the limit and an annual rate. The paper quote adds the cost of the allocated lines. The broker desk includes the seeded dwelling exercise. The engine also implements a requester-and-invitation workflow for competing paper desks. [Coverage exchange](docs/COVERAGE-EXCHANGE.md)
-
-**Mapped event markets.** A trader buys or sells an outcome under a published rule. A real archived NIFC WFIGS record supplies the Mesa footprint. The terminal ships the geometry, observation timestamp, source receipt and digests. Los Angeles is a separate fictional rehearsal so each reviewer gets a fresh book and can choose a settlement. [Product scope](docs/PRD.md) · [Archived receipt](web/geography/receipt.json)
+A broker requests coverage, desks compete on rate and capacity, and the allocation determines the premium. Event markets let traders buy and sell outcomes under a published rule. The Mesa example includes an archived government fire perimeter. The Los Angeles exercise uses a fictional observation. A custom market uses the source and rule supplied by its creator. [Coverage exchange](docs/COVERAGE-EXCHANGE.md) · [Mesa source and archive](web/geography/receipt.json) · [Product scope](docs/PRD.md)
 
 ## Live on Arbitrum Sepolia
 
-Two paper settlements are recorded on **Arbitrum Sepolia (testnet), chain ID 421614**. The contract stores the outcome, zone and perimeter digests, evidence digest, and settlement time under a unique market ID. Sourcify found an exact match for both the creation and runtime bytecode. [Contract on Arbiscan](https://sepolia.arbiscan.io/address/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F) · [Deployment transaction](https://sepolia.arbiscan.io/tx/0x3834d39f2b9a4ac626fcddac3471736d01eaec9eab258e78fa4fb58ecf47e926) · [Verified Solidity source](https://repo.sourcify.dev/421614/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F)
+The separate settlement registry contains two recorded paper settlements on **Arbitrum Sepolia (testnet), chain ID 421614**. The contract stores the outcome, zone and perimeter digests, evidence digest, and settlement time under a unique market ID. Sourcify found an exact match for both the creation and runtime bytecode. [Contract on Arbiscan](https://sepolia.arbiscan.io/address/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F) · [Deployment transaction](https://sepolia.arbiscan.io/tx/0x3834d39f2b9a4ac626fcddac3471736d01eaec9eab258e78fa4fb58ecf47e926) · [Verified Solidity source](https://repo.sourcify.dev/421614/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F)
 
 **Contract** `0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F`
 
@@ -81,7 +72,7 @@ flowchart LR
 
 The original pilot passed **11 Rust tests**, including a deterministic **1,800-operation conservation test**. The measured public build passed 20 Rust tests, including the independent Los Angeles book, persistence and capacity-profile checks. Run `cargo test --locked` for the current tests. With Docker running, `python3 tests/smoke.py --restart` exercises the public HTTP API, independently recalculates the archived overlap, and checks state across a restart.
 
-A fresh public clone passed the trade, broker, settlement and evidence tour on native Linux AMD64. The same tour passed with networking disabled after the build and on an emulated Linux ARM64 image. Nine Solidity tests passed, including 512 fuzz cases. [Verification record](docs/VERIFICATION.md)
+The December 7 public clone passed the trade, broker, settlement and evidence tour on native Linux AMD64. The same tour passed with networking disabled after the build and on an emulated Linux ARM64 image. Nine Solidity tests passed, including 512 fuzz cases. [Verification record](docs/VERIFICATION.md)
 
 **100,000 simulated trading sessions completed 611,000 application requests with zero failures.** Peak concurrency reached 400 active sessions and 32 in-flight HTTP requests. The paper engine recorded 25,000 peer executions, 50,000 seed-desk executions and 10,000 broker bids. Request latency was 44.6 ms at p95. Opening and closing paper credits reconciled to the cent. [Measured ramp, machines and reproduction steps](docs/LOAD-TEST-100K.md) · [Raw summary JSON](docs/load-test-100k-summary.json)
 
@@ -100,7 +91,7 @@ For 100k–1M registered accounts, a **design estimate** of 5% visiting in a pea
 | 3 | Desktop and mobile terminal with a seeded book and archived map | Done |
 | 4 | Working public paper pilot | Done |
 | 5 | Broker validation on 20 cases with two independent desks | Planned |
-| 6 | Independent evidence replay and Arbitrum settlement receipts | Two Sepolia receipts live. Full observation history and independent review pending. |
+| 6 | Independent evidence replay and Arbitrum settlement receipts | Two settlement receipts and the TradeTape registry are live on Sepolia. Independent evidence review is pending. |
 | 7 | Licensed counterparties, committed capital and funded products | Planned |
 
 **Team:** Shreshtha Kumar, Yash Kumar. **Contact:** labs@vixitai.com. [Roadmap and acceptance criteria](docs/ROADMAP.md)

@@ -17,17 +17,22 @@
       <a class="brand" href="#market" aria-label="Lineholt featured market"><img src="./assets/lineholt-ridge.svg" width="35" height="35" alt="">Lineholt</a>
       <nav class="navigation" aria-label="Exchange">
         <a href="#market" data-nav="market">Trading</a>
-        <a href="#placement" data-nav="placement">Broker placement</a>
+        <a href="#placement" data-nav="placement" aria-label="Broker placement"><span class="nav-wide">Broker placement</span><span class="nav-narrow" aria-hidden="true">Placement</span></a>
         <a href="#evidence" data-nav="evidence">Evidence</a>
-        <a href="#events" data-nav="events">Event catalog</a>
+        <a href="#events" data-nav="events" aria-label="Event catalog"><span class="nav-wide">Event catalog</span><span class="nav-narrow" aria-hidden="true">Events</span></a>
+        <a href="#tape" data-nav="tape">Trade tape</a>
       </nav>
       <div class="mast-tools"><button id="theme" type="button" aria-label="Use light theme" title="Use light theme">◐</button><a href="#create" class="outlined">Create event</a></div>
     </div>
   </header>
   <div class="notice"><strong>Paper demo</strong><span>Worthless practice credits. Fictional placement. No real money or insurance bound.</span></div>
   <div id="connection" role="status"></div>
+  <section id="start-panel" class="start-panel" aria-labelledby="start-title" hidden>
+    <div class="start-heading"><div><span class="eyebrow">Start here</span><h2 id="start-title">Lineholt is a trading platform for insurance risk.</h2></div><button data-act="dismiss-start" type="button" class="text-link">Dismiss</button></div>
+    <div class="start-steps"><a href="#market" data-act="start-trade">Trade an insured event</a><a href="#placement">Fill a $1M placement</a><button type="button" data-act="about">Check settlement on Arbitrum</button></div>
+  </section>
   <main id="workspace" tabindex="-1"><section class="loading"><h1>Los Angeles wildfire</h1><p>Opening the local paper exchange…</p></section></main>
-  <footer><span>Lineholt · Local paper exchange</span><button type="button" data-act="about" aria-haspopup="dialog">Testnet settlement receipts</button></footer>
+  <footer><span>Lineholt · Paper exchange</span><button data-act="show-start" type="button">Start here</button><button type="button" data-act="about" aria-haspopup="dialog">Testnet settlement receipts</button></footer>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript><p>Enable JavaScript to place paper orders and verify the archive.</p></noscript>

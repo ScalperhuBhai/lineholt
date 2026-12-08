@@ -298,3 +298,46 @@ dialog::backdrop { background: var(--veil); }
   .panel-head { gap: 5px; }
   .tabs button { padding-inline: 6px; }
 }
+
+.nav-narrow {display:none}
+.start-panel {width:min(100% - clamp(28px,5vw,88px),1510px);margin:20px auto 0;padding:15px 18px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:5px;background:var(--paper)}
+.start-heading,.fill-summary {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.start-heading .eyebrow {display:block;margin:0 0 3px}
+.start-heading h2 {font:500 clamp(20px,2vw,29px)/1.15 var(--serif);letter-spacing:-.025em}
+.start-steps {display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
+.start-steps button,.start-steps a {border:0;background:transparent;padding:0;color:var(--accent);font:650 13px/1.7 var(--sans);text-align:left;text-decoration:underline;text-underline-offset:3px}
+body>footer {flex-wrap:wrap} body>footer>span {margin-right:auto}
+.tape-network {display:grid;gap:3px;justify-items:end;font-size:13px;white-space:nowrap}
+.mono,.fill-table small,.receipt-facts dd {font-family:var(--mono)}
+.fill-table small {display:block;color:var(--muted);font-size:10px}
+.fill-table td {white-space:normal}
+.fill-summary {justify-content:flex-start}
+.receipt-facts {display:grid;gap:8px}
+.receipt-facts>div {display:grid;grid-template-columns: minmax(80px,.8fr) minmax(0,2fr);gap:10px;border-bottom:1px solid var(--soft);padding-bottom:5px}
+.receipt-facts dt {font-size:12px;color:var(--muted)}
+.receipt-facts dd {margin:0;overflow-wrap:anywhere;font-size:12px}
+.wallet-choice {display:grid;gap:4px;font-size:13px}
+.wallet-choice select {max-width:100%;min-height:39px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font:inherit}
+#wallet-info {overflow-wrap:anywhere;color:var(--muted);font-size:12px}
+#fill-proof-status[data-state="verified"] {color:var(--bid)}
+#fill-proof-status[data-state="failed"] {color:var(--ask)}
+@media (max-width:830px) {
+  .navigation {min-width:0;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+  .navigation a {min-width:0;justify-content:center;text-align:center;line-height:1.15;white-space:normal;min-height:43px;font-size:12px}
+  .nav-wide {display:none}.nav-narrow {display:inline}
+}
+@media (max-width:620px) {
+  .start-panel {width:calc(100% - 24px);margin-top:12px;padding:12px}
+  .start-heading {align-items:flex-start}.start-steps {display:grid;gap:3px}
+  .tape-network {align-self:flex-start;justify-items:start}
+  [data-screen="tape"] .heading {align-items:flex-start;flex-direction:column;gap:8px}
+  .fill-table td,.fill-table th {padding:7px 5px;font-size:11px}.fill-table button {font-size:12px}
+}
+.proof-header {display:grid;gap:7px;border-block:1px solid var(--soft);padding-block:10px}
+.proof-header span,.proof-header strong {display:block}
+.proof-header span {font-size:12px;color:var(--muted)}
+.proof-header strong {margin-top:2px;font:600 13px/1.5 var(--mono)}
+.proof-inputs summary {cursor:pointer;color:var(--accent);font-size:13px;font-weight:620}
+.proof-inputs .receipt-facts {margin-top:9px}
+.start-panel + main {padding-top:20px}
+.automated-fills {margin-top:14px}

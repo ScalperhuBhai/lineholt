@@ -36,7 +36,7 @@ export function marketView(state, screen, draft, chartMode, blotter) {
   const status=market.status==='settled'?'Settled '+title(market.result):market.status==='closed'?'Trading closed':'Trading open';
   const metrics=[['Yes reference', cents(market.lastPrice),'accent'],[title(draft.outcome)+' bid',cents(book.bids[0]?.price),'green'],[title(draft.outcome)+' ask',cents(book.asks[0]?.price),'red']];
   return `<section data-screen="${screen}"><div class="section-line"><div class="breadcrumb"><a href="#events">Event markets</a><span>/</span>${esc(type)}</div>${pill(status,market.status==='open'?'open':'')}</div>
-    <div class="instrument"><div><h1>${esc(meta.title)}</h1><p>${esc(meta.question)}</p></div><div class="metrics">${metrics.map(([k,v,c])=>`<div><span>${esc(k)}</span><b class="${c}">${v}</b></div>`).join('')}</div></div>
+    <div class="instrument"><div><h1>${esc(screen==='market'?'Los Angeles wildfire market':meta.title)}</h1><p>${esc(meta.question)}</p></div><div class="metrics">${metrics.map(([k,v,c])=>`<div><span>${esc(k)}</span><b class="${c}">${v}</b></div>`).join('')}</div></div>
     <div class="terminal-grid">
       <section class="panel plot-panel"><div class="panel-head"><h2>Market chart</h2>${tabs([['depth','Depth'],['price','Price']],chartMode,'chart','Chart view')}</div>
       <div class="chart-key"><b>${title(draft.outcome)} ${chartMode==='depth'?'market depth':'execution prices'}</b>${chartMode==='depth'?'<span class="green">● Bids</span><span class="red">● Asks</span>':'<span>Recorded fills · UTC</span>'}</div>
@@ -44,7 +44,7 @@ export function marketView(state, screen, draft, chartMode, blotter) {
       ${ladder(book,draft.outcome,ref,market.status==='open')}
       ${ticket(state,draft)}
       <section class="panel blotter"><div class="panel-head">${tabs([['orders',`Open orders (${state.orders.length})`],['positions','Positions'],['activity',isCommunity?'Trades':'Activity']],blotter,'blotter','Portfolio detail')}</div>
-      ${blotter==='orders'?orders(state.orders):blotter==='positions'?positions(account):activity(state)}</section>
+      ${blotter==='orders'?orders(state.orders):blotter==='positions'?positions(account):activity(state)}${blotter==='orders'?'':'<div id="personal-fills"></div>'}</section>
       <section class="panel account"><div class="panel-head"><h2>Paper account</h2></div>
       ${reviewRows([['Available',credits(account.available)],['Reserved',credits(account.reserved)],['Yes shares',number(account.positions.yes)],['No shares',number(account.positions.no)]])}</section>
     </div><div class="market-actions"><button type="button" class="secondary" data-act="rules">${isCommunity?'Rules & resolution':'Review settlement'}</button>
