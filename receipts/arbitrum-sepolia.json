@@ -51,6 +51,47 @@
       "gasUsed": 80581,
       "feeWei": "1611942324000",
       "walletWitness": "trade-order.json"
+    },
+    "activity": {
+      "checkedAt": "2026-12-10T20:55:07Z",
+      "throughBlock": 336678577,
+      "fills": 6,
+      "batches": 4,
+      "markets": 3,
+      "walletSignedFills": 1,
+      "fillOrigins": {
+        "automatedDesk": 3,
+        "auditOrders": 2,
+        "releaseTests": 1,
+        "visitorOrders": 0
+      },
+      "batchFeesWei": "7440981090000",
+      "firstBatchAt": "2026-12-08T11:10:13Z",
+      "latestBatchAt": "2026-12-10T20:10:35Z",
+      "batchTransactions": [
+        "0x4e23f929eb3571e1189907a2a18b721fa70946f3fd1814e1e971bc9001d060fd",
+        "0xf6d4e09b5d575565fdf3b79d0e172ac886fd2ba0a29b973fab0b3f6b8c3923ef",
+        "0xcd4a64758fb907552c401695acaf9f27b049d0df537900d97bf8d48687e40f12",
+        "0xabbff472e1bcc0a6e89b1a6df8ca6e1364a277999f916f7e54404c92e9adddfe"
+      ],
+      "recorderBalanceWei": "887927198280000",
+      "limits": {
+        "maxTxPerDay": 24,
+        "maxAutomatedTxPerDay": 12,
+        "dailyCapWei": "29000000000000",
+        "automatedDailyCapWei": "28000000000000",
+        "reserveWei": "15000000000000"
+      },
+      "automatedDesk": {
+        "cadenceSeconds": 7200,
+        "ticksPerRun": 2,
+        "source": "practice_automated"
+      },
+      "rpcProviders": [
+        "https://sepolia-rollup.arbitrum.io/rpc",
+        "https://arbitrum-sepolia-rpc.publicnode.com"
+      ]
     }
-  }
+  },
+  "explorer": "https://vixitai.com/lineholt/explorer/"
 }

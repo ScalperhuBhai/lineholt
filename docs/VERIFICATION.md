@@ -1,5 +1,23 @@
 # Reviewer verification record
 
+## December 10 · v0.3.0 explorer and full site
+
+A fresh clone of commit `509263296e0bf2a0f72fdab415c48027a6947077` ran on a disposable 16-vCPU Linux AMD64 machine. The later release commit adds only documentation, screenshots and chain numbers.
+
+| Check | Observed result |
+| --- | --- |
+| Rust | `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings` and `cargo test --locked` passed. **31 tests.** |
+| Solidity | `forge test`: **14 tests**, including two 256-run fuzz suites. |
+| Publication worker | `python3 -m unittest test_anchor`: **11 tests**, including RPC failover, a pruned deployment block and malformed RPC replies. |
+| Default Docker stack | Built and became healthy. `tests/smoke.py --restart` served the landing page, terminal and explorer, checked the `/explorer` redirect and passed the trading, settlement, placement and persistence checks. The browser tour passed at 1440, 390 and 360 px with six navigation links and zero console errors. Its explorer read the public Arbitrum Sepolia tape at 1440 and 360 px. |
+| Chain profile | Anvil (31337), the local TradeTape and the worker started. A one-share order signed by the development wallet was confirmed on chain and verified in the terminal at three widths. The explorer switched to the local chain and verified the same fill at 1440 and 360 px. After a stop and start, the worker returned to `ready`, earlier fills kept their transactions, and new fills were confirmed. |
+| Linux ARM64 | Buildx produced an ARM64 image. Under QEMU it passed the HTTP smoke test, a restart and the browser tour. Native Apple Silicon was not tested. |
+| Repository scan | No private keys, tokens, host names, server paths or image metadata in the tracked tree. Docker uses Anvil’s public development accounts only. |
+
+**Hosted site.** The landing page, terminal and API on vixitai.com/lineholt run the same engine source and the same web files as this commit, with one exception: the four `web/explorer/` files here add the Docker local-chain mode. Against Arbitrum Sepolia they behave identically. A browser check of the live API with these files showed the same totals, labels and passing proofs, with zero console errors. That explorer update is packaged and its release and rollback were rehearsed. It is not yet deployed.
+
+On-chain state at release, read through two public RPCs that returned identical receipts: 6 fills in 4 batches across 3 markets, 1 wallet-signed fill, 2 settlement receipts and 0.00000744 test ETH spent on batches. The fills are 3 automated practice desk fills, 2 Lineholt audit orders and 1 wallet-signed release test. No outside visitor fills yet. The recorder held 0.000888 test ETH, at least 30 days at its daily cap. [Explorer](https://vixitai.com/lineholt/explorer/) · [Latest batch](https://sepolia.arbiscan.io/tx/0xabbff472e1bcc0a6e89b1a6df8ca6e1364a277999f916f7e54404c92e9adddfe)
+
 ## December 8 · Trade tape release
 
 A fresh anonymous clone of commit `9a75b20584015d2189e18f8f3eee100a621a014b` ran on a disposable AWS machine. The default Compose stack passed the trade, broker, settlement, evidence and restart checks. The chain profile produced a wallet-signed fill and a verified local receipt. Stopping and starting both services preserved the block, fill and signature. A separate emulated ARM64 build passed the HTTP tour and restart check. Node verified independent hash vectors and rejected corrupted proofs.

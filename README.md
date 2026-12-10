@@ -13,13 +13,13 @@
 The Rust engine matches paper orders. A separate, capped worker batches the committed fills and posts each batch to **TradeTape** on Arbitrum Sepolia: price, size, side, outcome, pseudonymous participant tags and a Merkle root per batch. A wallet-signed fill also commits to its signer and EIP-712 order digest. The [explorer](https://vixitai.com/lineholt/explorer/) reads the chain directly through public RPCs. **Verify** rebuilds the batch’s Merkle tree from the chain receipt in your browser.
 
 <!-- chain-numbers -->
-Read from Arbitrum Sepolia on __CHECKED__, through two independent public RPCs:
+Read from Arbitrum Sepolia on 10 December 2026 at 20:55 UTC, through two independent public RPCs:
 
 | On-chain fills | Batches | Markets | Wallet-signed fills | Test ETH spent on batches | Settlement receipts |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| __FILLS__ | __BATCHES__ | __MARKETS__ | __SIGNED__ | __SPENT__ | 2 |
+| 6 | 4 | 3 | 1 | 0.00000744 | 2 |
 
-__SOURCES__ The first batch was mined on __FIRST__ and the latest on __LAST__. The recorder holds __BALANCE__ test ETH, enough for __RUNWAY__ days at its hard daily cap. The automated practice desk trades every two hours, so the explorer always shows fresh batches. It is labelled **Automated desk** everywhere and never counted as a user.
+Of the 6 fills, **3 came from the automated practice desk**, 2 from Lineholt’s own audit orders and 1 from a wallet-signed release test. No outside visitor has traded on the tape yet; each visitor order will appear as **Visitor order** on the explorer. The first batch was mined on 8 December 2026 at 11:10 UTC and the latest on 10 December 2026 at 20:10 UTC. The recorder holds 0.000888 test ETH, enough for 30 days at its hard daily cap. The automated practice desk trades every two hours, so the explorer always shows fresh batches. It is labelled **Automated desk** everywhere and never counted as a user.
 <!-- /chain-numbers -->
 
 | | Address | Source |
@@ -27,7 +27,7 @@ __SOURCES__ The first batch was mined on __FIRST__ and the latest on __LAST__. T
 | TradeTape | [`0xD700880dC7B159a81C7B0f081dF7660b6E5c7370`](https://sepolia.arbiscan.io/address/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) | [Sourcify exact match](https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370) · [contract and batch format](contracts/tape/README.md) |
 | Settlement registry | [`0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F`](https://sepolia.arbiscan.io/address/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F) | [Sourcify exact match](https://repo.sourcify.dev/421614/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F) · [receipt format](receipts/README.md) |
 
-**One wallet-signed paper trade.** A browser bought one Yes share at 42¢. Its wallet signed the order and the recorder posted the match in block **336007440**. Recover the signing address yourself with Python 3. [Inspect the fill](https://vixitai.com/lineholt/terminal/#tape/0xc93366a7248ea91316b4b10e59a12aea6b4e021132e19aa4a337a39dda434fc2) · [Batch on Arbiscan](https://sepolia.arbiscan.io/tx/0x4e23f929eb3571e1189907a2a18b721fa70946f3fd1814e1e971bc9001d060fd) · [Signed order](receipts/trade-order.json)
+**One wallet-signed paper trade.** In Lineholt’s December 8 release test, a browser wallet signed an order for one Yes share at 42¢ and the recorder posted the match in block **336007440**. Recover the signing address yourself with Python 3. [Inspect the fill](https://vixitai.com/lineholt/terminal/#tape/0xc93366a7248ea91316b4b10e59a12aea6b4e021132e19aa4a337a39dda434fc2) · [Batch on Arbiscan](https://sepolia.arbiscan.io/tx/0x4e23f929eb3571e1189907a2a18b721fa70946f3fd1814e1e971bc9001d060fd) · [Signed order](receipts/trade-order.json)
 
 ```sh
 python3 tests/verify_trades.py --tx 0x4e23f929eb3571e1189907a2a18b721fa70946f3fd1814e1e971bc9001d060fd \
@@ -105,7 +105,7 @@ flowchart LR
 
 ## Tested
 
-The current release passed **29 Rust tests**, **14 Solidity tests**, and **eight worker tests**. A fresh Docker clone passed the offline and local chain tours. A signed trade on the hosted terminal also passed browser proof checks at 1440, 390 and 360 pixels. [Release verification](docs/VERIFICATION.md)
+v0.3.0 passed **31 Rust tests** with formatting and Clippy clean, **14 Solidity tests** (including 512 fuzz cases) and **11 worker tests** on a fresh clone. Both Docker tours passed in Chromium at 1440, 390 and 360 px with zero console errors: the offline stack read the public Sepolia tape in its explorer, and the chain profile signed a fill on Anvil and verified it in the terminal and the explorer. An emulated Linux ARM64 image passed the HTTP and browser tours. [Release verification](docs/VERIFICATION.md)
 
 The original pilot passed **11 Rust tests**, including a deterministic **1,800-operation conservation test**. The measured public build passed 20 Rust tests, including the independent Los Angeles book, persistence and capacity-profile checks. Run `cargo test --locked` for the current tests. With Docker running, `python3 tests/smoke.py --restart` exercises the public HTTP API, independently recalculates the archived overlap, and checks state across a restart.
 
@@ -119,7 +119,7 @@ The original **synthetic 100-session load exercise** completed **902/902 request
 
 For 100k–1M registered accounts, a **design estimate** of 5% visiting in a peak hour and 12 asset reads each gives about 17–167 reads/s. If 10% of those visitors make two orders, average demand is 0.28–2.8 orders/s. The upper-end tenfold burst target is 28 orders/s. The measured workload used 1,000 separate books. Capacity for a million registered accounts or a single heavily traded book remains unmeasured. [Assumptions and test plan](docs/ARCHITECTURE.md#capacity-model)
 
-These load measurements cover the December 7 engine. Capacity of the v0.2.0 publication worker at that workload has not been measured.
+These load measurements cover the December 7 engine. Capacity of the publication worker at that workload has not been measured.
 
 ## Roadmap and team
 
