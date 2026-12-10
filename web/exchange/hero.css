@@ -1,0 +1,109 @@
+.exchange-hero {
+  --floor:#0d1513; --chalk:#f4f5ed; --acid:#c3e88e; --muted-floor:#b3c0b7; --hairline:#39453e;
+  color-scheme:dark; color:var(--chalk); background:var(--floor); isolation:isolate; overflow:hidden;
+}
+.exchange-wrap{width:min(100%,1540px);margin-inline:auto;padding-inline:clamp(24px,5.1vw,88px)}
+.exchange-lead{position:relative;isolation:isolate;background:#101815}
+.survey-art{position:absolute;z-index:-2;inset:0;overflow:hidden;pointer-events:none}
+.survey-art img{position:absolute;right:0;top:0;width:81%;height:100%;object-fit:cover;object-position:50% 49%;display:block}
+.exchange-lead::after{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#0e1613 0%,#0e1613 19%,rgba(14,22,19,.94) 30%,rgba(14,22,19,.56) 45%,rgba(14,22,19,0) 68%),
+             linear-gradient(0deg,var(--floor) 0%,rgba(13,21,19,.10) 23%,transparent 88%);
+}
+.lead-inner{position:relative;padding-block:clamp(46px,4.7vw,76px) clamp(46px,4.1vw,66px)}
+.exchange-copy{max-width:590px}
+.market-label,.parcel-caption,.paper-label,.stat-label,.offer-table thead th,.capacity-labels{
+  font-family:var(--mono);font-variant-numeric:tabular-nums;
+}
+.market-label{display:flex;align-items:center;gap:12px;color:#c9ddc4;font-size:12px;line-height:1.35;font-weight:550;letter-spacing:.145em;text-transform:uppercase}
+.market-label span{position:relative;width:24px;height:12px;border-block:1px solid #b2ce99}
+.market-label span::after{content:"";position:absolute;left:0;right:7px;top:4.5px;height:1px;background:#b2ce99}
+.exchange-hero #hero-title{
+  margin:clamp(18px,1.9vw,32px) 0 16px;font:580 clamp(62px,6.6vw,106px)/.95 var(--head);
+  letter-spacing:-.06em;color:var(--chalk);text-wrap:nowrap;
+}
+.exchange-summary{max-width:44ch;margin:0;color:#d2dcd4;font:420 clamp(16px,1.2vw,19px)/1.52 var(--sans)}
+.exchange-actions{display:flex;align-items:center;gap:clamp(16px,2.2vw,34px);flex-wrap:wrap;margin-top:24px}
+.auction-entry,.markets-entry,.bid-preview{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.auction-entry{min-height:46px;padding:12px 18px;gap:19px;background:var(--acid);color:#14210c;border-radius:4px;font:650 15px/1.25 var(--sans)}
+.auction-entry::after{content:'↗';font:500 19px/1 var(--sans)}
+.auction-entry:hover{background:#daffad;color:#12200e}
+.markets-entry{min-height:44px;gap:7px;color:var(--chalk);font:540 14px/1.3 var(--sans)}
+.markets-entry span{color:var(--acid)}.markets-entry:hover{text-decoration:underline;text-underline-offset:5px}
+.exchange-hero .desk-entry,.exchange-hero .desk-entry b{color:#dae6d8}
+.parcel-caption{position:absolute;bottom:29px;right:clamp(24px,5.1vw,88px);display:inline-flex;align-items:center;gap:9px;color:#edf1e8;background:#101814e8;padding:5px 8px;font-size:10px;line-height:1.2;letter-spacing:.065em;text-transform:uppercase}
+.parcel-caption span{width:9px;height:9px;display:inline-block;border:1px solid var(--acid);background:#badb7a33;transform:rotate(-8deg)}
+.parcel-caption i{height:9px;width:1px;background:#88918a}
+.floor-wrap{position:relative;padding-bottom:clamp(25px,2.7vw,44px)}
+.placement-book{border:1px solid #3e4b42;border-radius:7px;background:linear-gradient(110deg,#1b2520,#151e1a 55%,#18221d);box-shadow:0 18px 44px -32px #000b}
+.book-top{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px clamp(16px,1.7vw,28px);border-bottom:1px solid #354239;background:#ffffff03;border-radius:7px 7px 0 0}
+.exchange-hero .placement-book .book-top h2{margin:0;display:flex;align-items:center;gap:10px;font:600 17px/1.3 var(--head);letter-spacing:-.02em;color:var(--chalk)}
+.book-mark{display:flex;align-items:end;gap:2px;height:13px}.book-mark i{width:3px;background:var(--acid)}.book-mark i:first-child{height:5px}.book-mark i:nth-child(2){height:9px}.book-mark i:last-child{height:13px}
+.paper-label{font-size:10px;color:#cbd6ca;letter-spacing:.10em;text-transform:uppercase;display:flex;align-items:center;gap:7px}.paper-label::before{content:"";width:6px;height:6px;border-radius:50%;border:1px solid #9cae9a}
+.book-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.77fr)}
+.capacity-desk,.offers-desk,.quote-desk{min-width:0;padding:clamp(17px,1.65vw,27px) clamp(16px,1.7vw,28px)}
+.offers-desk,.quote-desk{border-left:1px solid #38443b}
+.stat-label,.offer-table thead th{font-size:11px;line-height:1.4;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:#b7c5ba}
+.coverage-total,.annual-cost{display:block;color:var(--chalk);font:560 clamp(30px,3.1vw,51px)/1.04 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.048em;margin-top:6px}
+.annual-cost{color:var(--acid)}
+.fill-tape{position:relative;isolation:isolate;height:9px;margin:21px 0 9px;background:#38443c;overflow:hidden}
+.fill-tape i{display:block;width:70%;height:100%;background:var(--acid)}
+.fill-tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#1a231d calc(5% - 2px) 5%)}
+[data-example="filled"] .fill-tape i{width:100%}
+.capacity-labels{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;line-height:1.35;color:#c1cec2}
+.capacity-labels span:first-child{color:var(--acid)}.capacity-labels b{font-weight:550}
+.offer-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.offer-table :is(th,td){padding:0;text-align:left;border:0}
+.offer-table :is(th,td):nth-child(n+2){text-align:right}
+.offer-table thead th{padding-bottom:6px;white-space:nowrap;font-size:10px;letter-spacing:.06em}
+.offer-table tbody :is(th,td){border-top:1px solid #364139;padding:6px 0;color:#ecf0e9;font:480 15px/1.2 var(--sans)}
+.offer-table tbody td{font:500 14px/1.25 var(--mono)}
+.offer-table .last-offer :is(th,td){color:#bedaa7}
+.offer-table tbody tr:last-child :is(th,td){padding-bottom:0}
+.bid-preview{gap:13px;margin-top:15px;padding:6px 0;border:0;border-bottom:1px solid #859679;background:transparent;color:#e2f3d7;font:600 13px/1.25 var(--sans);cursor:pointer}
+.bid-preview span{color:var(--acid);font-size:17px;line-height:.9}
+.bid-preview:hover{color:#d6ffa7;border-color:var(--acid)}
+.exchange-hero :is(a,button):focus-visible{outline:2px solid var(--acid);outline-offset:4px}
+@media(min-width:1500px){.lead-inner{padding-block:80px}.survey-art img{width:min(83%,1700px)}}
+@media(min-width:801px) and (max-width:1100px){
+ .exchange-wrap{padding-inline:4vw}.book-columns{grid-template-columns:1fr 1.35fr .80fr}.capacity-desk,.offers-desk,.quote-desk{padding:18px 15px}.exchange-copy{max-width:51%}.exchange-hero #hero-title{font-size:clamp(59px,6.55vw,73px)}
+}
+@media(max-width:800px){
+ .exchange-wrap{padding-inline:clamp(18px,5vw,38px)}
+ .survey-art img{width:100%;height:100%;object-position:68% 48%}
+ .exchange-lead::after{background:linear-gradient(90deg,rgba(13,21,19,.91),rgba(13,21,19,.68) 40%,rgba(13,21,19,.13) 79%),linear-gradient(0deg,var(--floor),transparent 48%)}
+ .lead-inner{padding-block:36px 50px}.exchange-copy{max-width:465px}
+ .exchange-hero #hero-title{font-size:clamp(53px,8.5vw,67px);margin:17px 0 14px}.exchange-summary{max-width:41ch}
+ .exchange-actions{margin-top:18px;gap:16px}.parcel-caption{right:5vw;bottom:12px}
+ .book-columns{grid-template-columns:1fr 1fr}.offers-desk{grid-row:2;grid-column:1/-1;border:0;border-top:1px solid #38443b}
+ .quote-desk{grid-column:2;grid-row:1}.coverage-total,.annual-cost{font-size:clamp(29px,5vw,40px)}
+ .floor-wrap{padding-bottom:24px}.fill-tape{margin:13px 0 7px}
+}
+@media(max-width:520px){
+ .exchange-wrap{padding-inline:18px}
+ .lead-inner{padding-block:23px 20px}
+ .survey-art img{width:100%;height:100%;object-fit:cover;object-position:66% 40%;opacity:.85}
+ .exchange-lead::after{background:linear-gradient(90deg,rgba(13,21,19,.94),rgba(13,21,19,.63) 55%,rgba(13,21,19,.20) 100%),linear-gradient(0deg,var(--floor) 0%,rgba(13,21,19,.86) 21%,transparent 72%)}
+ .market-label{font-size:10px;letter-spacing:.11em;gap:8px}.market-label span{width:19px;height:10px}.market-label span::after{top:3.5px}
+ .exchange-hero #hero-title{font-size:clamp(46px,12.6vw,64px);line-height:.98;margin:14px 0 13px}
+ .exchange-summary{font-size:16px;line-height:1.43;max-width:34ch}
+ .exchange-actions{margin-top:15px;gap:14px}.auction-entry{min-height:42px;font-size:14px;padding:10px 12px;gap:10px}.markets-entry{font-size:13px;min-height:42px}
+ .parcel-caption{position:static;display:flex;width:fit-content;padding:0;background:transparent;color:#b5c1b7;font-size:9px;margin:14px 0 0;gap:6px;letter-spacing:.03em}
+ .book-top{padding:10px 13px}.exchange-hero .placement-book .book-top h2{font-size:16px}.paper-label{font-size:9px}
+ .capacity-desk,.quote-desk,.offers-desk{padding:13px}.capacity-desk,.quote-desk{padding-bottom:14px}
+ .book-columns{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+ .stat-label{font-size:9px;letter-spacing:.04em}.coverage-total,.annual-cost{font-size:clamp(25px,7.2vw,34px);margin-top:4px}
+ .capacity-labels{font-size:10px;display:flex;flex-wrap:wrap;gap:2px 7px}.capacity-labels span:last-child{white-space:nowrap}
+ .bid-preview{margin-top:10px;padding:8px 0;min-height:36px;font-size:12px;gap:6px}
+ .offers-desk{padding-top:9px}.offer-table thead th{font-size:9px;letter-spacing:.045em}.offer-table tbody :is(th,td){font-size:14px;line-height:1.25;padding:6px 0}
+}
+@media(max-width:360px){.exchange-wrap{padding-inline:14px}.exchange-actions{gap:10px}.capacity-desk,.quote-desk,.offers-desk{padding-inline:10px}.coverage-total,.annual-cost{font-size:25px}.offer-table tbody :is(th,td){font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.fill-tape i{transition:width .52s cubic-bezier(.23,.71,.21,1)}[data-example="filled"] .last-offer{animation:fill-flash .75s ease-out}@keyframes fill-flash{from{background:#c3e88e29}to{background:transparent}}.auction-entry{transition:background-color .18s}.markets-entry span{transition:transform .18s}.markets-entry:hover span{transform:translate(2px,-2px)}}
+@media(max-width:520px){
+ .exchange-lead{background:radial-gradient(ellipse at 90% 8%,#1c2a21 0%,#101a15 45%,#0d1513 85%)}
+ .exchange-lead::after{background:linear-gradient(0deg,#0d1513 0%,rgba(13,21,19,.05) 36px,rgba(13,21,19,.03) 64px,rgba(13,21,19,.64) 103px,#101914 145px,transparent 185px)}
+ .lead-inner{padding-bottom:109px}
+ .survey-art img{top:auto;bottom:0;width:100%;height:150px;object-fit:cover;object-position:55% 55%;opacity:1}
+ .parcel-caption{position:absolute;left:18px;bottom:8px;right:auto;margin:0;background:#101814df;color:#e0e8df;padding:3px 5px}
+}

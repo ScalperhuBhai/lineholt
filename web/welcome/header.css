@@ -1,0 +1,154 @@
+/* The masthead shares the landing page's content edges. */
+.lh-masthead {
+  --mast-bg:#142b23;
+  --mast-ink:#f6f9f3;
+  --mast-muted:#d2dfd6;
+  --mast-accent:#c5e8bd;
+  --menu-bg:#fafbf7;
+  --menu-ink:#1d3026;
+  --menu-muted:#4b6656;
+  --menu-rule:#d4dfd5;
+  z-index:24;
+  color:var(--mast-ink);
+  background:var(--mast-bg);
+  border-bottom:1px solid #40564a;
+}
+html[data-theme="dark"] .lh-masthead {
+  --menu-bg:#1e2d24;
+  --menu-ink:#f0f5ed;
+  --menu-muted:#b6cfbc;
+  --menu-rule:#465b4b;
+}
+.lh-mast-row {
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  max-width:1540px;
+  min-height:72px;
+  margin:auto;
+  padding-inline:clamp(24px,5.1vw,88px);
+  gap:24px;
+  font-family:Inter,Arial,sans-serif;
+}
+.lh-wordmark {
+  display:inline-flex;
+  justify-self:start;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  color:var(--mast-ink);
+  font:670 30px/1 'Inter Tight',Inter,Arial,sans-serif;
+  letter-spacing:-.035em;
+  text-decoration:none;
+}
+.lh-wordmark .ridge {width:34px;height:34px;background:var(--mast-accent)}
+.lh-mast-nav {display:flex;align-items:center;gap:4px}
+.lh-mast-nav .lh-nav-item {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  padding:0 13px;
+  color:var(--mast-muted);
+  font:535 14px/1.35 Inter,Arial,sans-serif;
+  text-decoration:none;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.lh-mast-nav .lh-nav-item:is(:hover,:focus-visible,[aria-current]),
+.lh-directory[open] summary.lh-nav-item {color:var(--mast-ink)}
+.lh-nav-item:is(:hover,:focus-visible,[aria-current])::after {
+  position:absolute;bottom:2px;inset-inline:13px;height:2px;background:var(--mast-accent);content:"";
+}
+.lh-mast-row.has-nav-motion .lh-nav-item::after {display:none}
+.lh-nav-line {display:none;position:absolute;bottom:16px;left:0;width:1px;height:2px;background:var(--mast-accent);opacity:0;transform-origin:left center;pointer-events:none}
+.has-nav-motion .lh-nav-line {display:block}
+.lh-directory.mobile-menu {position:static;display:block}
+.lh-directory summary {list-style:none}
+.lh-directory summary::-webkit-details-marker {display:none}
+.lh-small-label {display:none}
+.lh-chevron {width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1.5px) rotate(45deg)}
+.lh-directory[open] .lh-chevron {transform:translateY(2px) rotate(225deg)}
+.lh-terminal-link {
+  justify-self:end;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  min-height:44px;
+  padding:0 5px 0 15px;
+  color:#173123;
+  background:var(--mast-accent);
+  border-radius:6px;
+  font:640 14px/1.2 Inter,Arial,sans-serif;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.lh-terminal-link:hover {background:#d8f1ce;color:#11271b}
+.lh-launch {display:grid;place-items:center;width:31px;height:31px;border-left:1px solid #83a389;font:500 18px/1 Inter,Arial,sans-serif}
+.lh-masthead :is(a,button,summary):focus-visible {outline:2px solid var(--mast-accent);outline-offset:3px}
+.lh-menu-panel {
+  position:absolute;
+  z-index:1;
+  top:calc(100% + 1px);
+  inset-inline:0;
+  margin-inline:auto;
+  width:min(664px,calc(100% - 32px));
+  overflow:auto;
+  overscroll-behavior:contain;
+  max-height:calc(100vh - 86px);
+  max-height:calc(100dvh - 86px);
+  color:var(--menu-ink);
+  background:var(--menu-bg);
+  border:1px solid var(--menu-rule);
+  border-top:0;
+  border-radius:0 0 10px 10px;
+  box-shadow:0 14px 32px -13px #10251b52;
+  padding:20px 24px 9px;
+}
+.lh-menu-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.lh-menu-group {min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.lh-menu-group strong {margin:0 0 7px;padding:0 8px 8px;border-bottom:1px solid var(--menu-rule);font:650 13px/1.35 Inter,Arial,sans-serif;color:var(--menu-muted)}
+.lh-menu-group a,.lh-menu-panel #theme {display:flex;align-items:center;min-height:39px;border:0;border-radius:4px;padding:5px 8px;background:transparent;color:var(--menu-ink);text-decoration:none;text-align:left;font:505 14px/1.35 Inter,Arial,sans-serif}
+.lh-menu-group a:is(:focus-visible,:hover),.lh-menu-panel #theme:is(:focus-visible,:hover) {background:color-mix(in srgb,var(--menu-muted) 10%,transparent)}
+.lh-menu-group a[aria-current] {color:var(--menu-muted);text-decoration:underline;text-underline-offset:4px}
+.lh-menu-panel:has(#theme:not([hidden])) .lh-menu-groups {border-bottom:1px solid var(--menu-rule);padding-bottom:12px}
+.lh-menu-panel #theme {gap:9px;margin-top:5px;padding:8px;min-height:44px;cursor:pointer;color:var(--menu-muted)}
+.lh-menu-panel #theme .scheme-icon {width:15px;height:15px;flex:none}
+.lh-masthead:not(.has-nav-script):has(.lh-directory[open]) {position:relative}
+.lh-menu-panel :is(a,button):focus-visible {outline:2px solid var(--menu-muted);outline-offset:-2px}
+.skip {position:fixed;z-index:25}
+@media (max-width:980px) {
+  .lh-mast-row {min-height:62px;grid-template-columns:1fr auto auto;gap:12px;padding-inline:clamp(18px,4vw,30px)}
+  .lh-wordmark {font-size:27px;gap:6px}
+  .lh-wordmark .ridge {width:29px;height:29px}
+  .lh-mast-nav .lh-direct,.lh-wide-label,.lh-nav-line,.lh-nav-item::after {display:none}
+  .lh-small-label {display:inline}
+  .lh-directory summary.lh-nav-item {min-width:53px;padding:0 5px}
+  .lh-terminal-link {font-size:13px;gap:8px;padding-left:12px}
+  .lh-launch {width:24px;height:26px;font-size:16px}
+  .lh-menu-panel {max-height:calc(100vh - 65px);max-height:calc(100dvh - 65px)}
+  .lh-menu-group a {min-height:44px}
+}
+@media (max-width:540px) {
+  .lh-mast-row {gap:8px;padding-inline:18px}
+  .lh-menu-panel {width:100%;padding:18px 16px 8px;border-inline:0}
+  .lh-menu-groups {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  .lh-menu-group:last-child {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .lh-menu-group:last-child strong {grid-column:1/-1}
+  .lh-menu-group strong {margin-bottom:2px}
+}
+@media (max-width:380px) {
+  .lh-mast-row {gap:5px;padding-inline:12px}
+  .lh-wordmark {font-size:25px;gap:5px}
+  .lh-wordmark .ridge {width:25px;height:25px}
+  .lh-terminal-link {padding-left:9px;gap:5px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .lh-chevron,.lh-launch {transition:transform .18s ease-out}
+  .lh-terminal-link {transition:background .18s ease-out}
+}
+@media print {.lh-masthead {position:static}.lh-mast-nav,.lh-terminal-link {display:none}}

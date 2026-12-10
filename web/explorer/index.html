@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#142b23">
+  <meta name="description" content="Explore Lineholt paper trades and settlement receipts on Arbitrum Sepolia. Check each fill against its on-chain Merkle root.">
+  <title>Lineholt on Arbitrum · Chain explorer</title>
+  <link rel="icon" href="../assets/lineholt-ridge.svg">
+  <link rel="stylesheet" href="./explorer.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to explorer</a>
+<header class="mast"><div class="wrap mast-inner">
+  <a class="brand" href="../" aria-label="Lineholt home"><i aria-hidden="true"></i>Lineholt</a>
+  <nav aria-label="Explorer"><a href="#activity">Activity</a><a href="#settlements">Settlements</a><a href="#contracts">Contracts</a></nav>
+  <a class="terminal-link" href="../terminal/">Open terminal <span aria-hidden="true">↗</span></a>
+</div></header>
+<main class="wrap" id="main">
+  <section class="intro" aria-labelledby="page-title">
+    <div>
+      <p class="kicker"><span class="pulse"></span> <span id="kicker">Public chain explorer</span></p>
+      <h1 id="page-title">Lineholt on Arbitrum</h1>
+      <p class="dek" id="dek">Follow matched paper trades and fictional market settlements on Arbitrum Sepolia. Verify a fill against its on-chain batch.</p>
+    </div>
+    <div class="head-block"><span>Latest network block</span><strong id="head">—</strong><small id="network-name">Arbitrum Sepolia · Chain 421614</small></div>
+  </section>
+  <section class="network" aria-label="Network and recorder">
+    <div><span>Recorder status</span><strong id="worker">Checking…</strong></div>
+    <div><span>Gas price</span><strong id="gas">—</strong></div>
+    <div><span>Recorder balance</span><strong id="balance">—</strong></div>
+    <div><span id="runway-label">Runway at daily cap</span><strong id="runway">—</strong></div>
+  </section>
+  <div class="network-note"><span id="heartbeat"></span><span id="cap-note">Runway uses a 0.000029 ETH daily cap and excludes the 0.000015 ETH reserve.</span></div>
+  <p class="mode-note" id="mode-note" hidden>This engine runs offline, so this page reads the public Arbitrum Sepolia deployment directly. Start the chain profile to explore your own local trades.</p>
+  <section class="overview" aria-labelledby="totals-title">
+    <div class="section-heading"><h2 id="totals-title">TradeTape totals</h2><span class="source">From chain logs</span></div>
+    <dl class="metrics">
+      <div><dt>On-chain fills</dt><dd id="fill-count">—</dd></div>
+      <div><dt>Batches</dt><dd id="batch-count">—</dd></div>
+      <div><dt>Markets</dt><dd id="market-count">—</dd></div>
+      <div><dt>Wallet-signed fills</dt><dd id="signed-count">—</dd></div>
+      <div><dt>Batch gas spent</dt><dd id="spent">—</dd></div>
+    </dl>
+    <div class="batch-dates"><span>First batch <b id="first">—</b></span><span>Latest batch <b id="last">—</b></span></div>
+  </section>
+  <section class="activity" id="activity" aria-labelledby="activity-title">
+    <div class="section-heading"><h2 id="activity-title">Batch activity</h2><button class="subtle" id="refresh" type="button">Refresh</button></div>
+    <p id="sync" role="status">Reading public Arbitrum RPCs…</p>
+    <noscript>Enable JavaScript to read the live chain and verify proofs. The contract links below open on Arbiscan.</noscript>
+    <div id="feed"></div>
+    <button type="button" class="subtle more" id="more" hidden>Show older batches</button>
+  </section>
+  <section id="settlements" class="settlements" aria-labelledby="settlement-title">
+    <div class="section-heading"><h2 id="settlement-title">Settlement receipts</h2><span class="source">Registry logs</span></div>
+    <div id="receipt-list"><p>Reading the settlement registry…</p></div>
+  </section>
+  <section id="contracts" class="contracts" aria-labelledby="contract-title">
+    <h2 id="contract-title">Contracts</h2>
+    <div class="contracts-grid">
+      <article id="local-card" hidden><h3>Local TradeTape <small>Anvil · Chain 31337</small></h3><code id="local-tape"></code>
+        <div class="links"><span class="ref">Deployed by this Docker checkout</span></div></article>
+      <article><h3>TradeTape <small>Arbitrum Sepolia</small></h3><code>0xD700880dC7B159a81C7B0f081dF7660b6E5c7370</code>
+        <div class="links"><a href="https://sepolia.arbiscan.io/address/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370">Arbiscan ↗</a><a href="https://repo.sourcify.dev/421614/0xD700880dC7B159a81C7B0f081dF7660b6E5c7370">Sourcify source ↗</a></div></article>
+      <article><h3>Settlement registry <small>Arbitrum Sepolia</small></h3><code>0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F</code>
+        <div class="links"><a href="https://sepolia.arbiscan.io/address/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F">Arbiscan ↗</a><a href="https://repo.sourcify.dev/421614/0xf5e00Cc6e92c939F022CAcbc4a824fC26b47101F">Sourcify source ↗</a></div></article>
+    </div>
+  </section>
+  <section class="path" aria-labelledby="path-title"><div><p class="kicker">Deployment plan</p><h2 id="path-title">Beyond Sepolia</h2></div><div>
+    <h3>Robinhood Chain testnet</h3><p>After testnet funding, deploy TradeTape on chain 46630, verify the source and mirror confirmed batches under a separate gas cap.</p>
+    <h3>Arbitrum One</h3><p>Mainnet deployment is planned after contract review, a funded recorder and approval for a production gas budget. The current pilot uses paper credits on Sepolia.</p>
+  </div></section>
+</main>
+<footer><div class="wrap"><a href="../">Lineholt home</a><a href="../terminal/#tape">Terminal trade tape</a><a href="https://github.com/ScalperhuBhai/lineholt">GitHub ↗</a></div></footer>
+<dialog id="proof-dialog" aria-labelledby="proof-title"><div class="dialog-head"><h2 id="proof-title">Merkle proof</h2><button type="button" id="close-proof" class="subtle">Close</button></div>
+  <p id="proof-state" role="status"></p><div id="proof-result"></div>
+</dialog>
+</body>
+</html>

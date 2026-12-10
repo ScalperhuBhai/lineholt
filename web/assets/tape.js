@@ -1,5 +1,6 @@
 import {esc, cents, number, time, title} from '../views.js';
 import {isAddress, isHash, verifyReceipt} from './proof.js';
+import {fillOrigin} from './fill-origin.js';
 
 export const SEPOLIA = 421614;
 export const LOCAL = 31337;
@@ -40,6 +41,9 @@ function notice(cfg) {
   return Number(cfg.chainId)===LOCAL?'This Docker instance batches fills on its local Anvil chain.':'The exchange batches matched paper trades on Arbitrum Sepolia (testnet).';
 }
 function sourceName(f) {
+  const origin=fillOrigin(f);
+  if(origin==='audit')return 'Audit order ↔ seed desk';
+  if(origin==='release')return 'Release rehearsal ↔ seed desk';
   return ({practice_automated:'Automated desks',practice_peer:'Visitor ↔ visitor',practice_participant:'Visitor ↔ simulator',
     community_seed:'Visitor ↔ seed desk',community_peer:'Visitor ↔ visitor',private_seed:'Visitor ↔ seed desk',
     private_scenario_counterparty:'Visitor ↔ scenario desk'})[f.source]||'Paper execution';
@@ -49,22 +53,28 @@ function row(f,cfg) {
   const seq=esc(f.seq), hash=esc(f.fillId);
   return `<tr data-fill-id="${hash}" data-state="${f.anchor&&f.status==='confirmed'?'confirmed':f.status==='offline'?'offline':'pending'}">
     <td><button class="text-link" data-act="fill-detail" data-fill-id="${hash}">Fill #${seq}</button><small>${esc(marketName(f.market))}</small></td>
-    <td>${Number(f.side)===0?'Buy':'Sell'} ${Number(f.outcome)===0?'Yes':'No'}<small>${esc(time(f.at))}</small></td>
-    <td>${number(f.shares)} × ${cents(f.price)}</td><td>${f.source==='practice_automated'?'Automated desks':signed(f)?'Wallet signed':'Paper account'}${f.source==='practice_automated'?'':`<small>${esc(sourceName(f))}</small>`}</td>
+    <td data-label="Order">${Number(f.side)===0?'Buy':'Sell'} ${Number(f.outcome)===0?'Yes':'No'}<small>${esc(time(f.at))}</small></td>
+    <td data-label="Shares × price">${number(f.shares)} × ${cents(f.price)}</td><td data-label="Authorization">${f.source==='practice_automated'?'Automated desks':signed(f)?'Wallet signed':'Paper account'}${f.source==='practice_automated'?'':`<small>${esc(sourceName(f))}</small>`}</td>
     <td>${badge(f,cfg)}</td></tr>`;
 }
 function fillsTable(items,cfg) {
-  return `<div class="scroll-table fill-table"><table><thead><tr><th>Execution</th><th>Order</th><th>Shares × price</th><th>Authorization</th><th>Chain status</th></tr></thead><tbody>${items.map(f=>row(f,cfg)).join('')}</tbody></table></div>`;
+  return `<div class="scroll-table fill-table"><table><thead><tr><th scope="col">Execution</th><th scope="col">Order</th><th scope="col">Shares × price</th><th scope="col">Authorization</th><th scope="col">Chain status</th></tr></thead><tbody>${items.map(f=>row(f,cfg)).join('')}</tbody></table></div>`;
 }
 export function publicTape(data) {
   const {config,fills}=data;
-  const visitors=fills.filter(f=>f.source!=='practice_automated'), practice=fills.filter(f=>f.source==='practice_automated');
-  const address=hasNetwork(config)?`<span class="mono">${esc(compact(config.contract))}</span>`:'';
+  const visitors=fills.filter(f=>fillOrigin(f)==='visitor');
+  const practice=fills.filter(f=>fillOrigin(f)==='automated');
+  const checks=fills.filter(f=>['audit','release'].includes(fillOrigin(f)));
+  const contract=esc(config.contract);
+  const address=!hasNetwork(config)?'':Number(config.chainId)===SEPOLIA?
+    `<a class="mono" href="${explorers}/address/${contract}" target="_blank" rel="noopener noreferrer" aria-label="TradeTape contract on Arbiscan" title="${contract}">${esc(compact(contract))}</a>`:
+    `<span class="mono" title="${contract}">${esc(compact(contract))}</span>`;
   return `<section data-screen="tape"><div class="heading"><div><div class="eyebrow">Public executions</div><h1>Trade tape</h1><p>${esc(notice(config))}</p></div><div class="tape-network"><b>${esc(networkName(config.chainId))}</b>${address}</div></div>
     <section class="panel visitor-fills"><div class="panel-head"><h2>Visitor fills</h2><button class="secondary" data-act="refresh-tape">Refresh</button></div>
     ${visitors.length?fillsTable(visitors,config):'<p class="empty">No visitor fills yet. <a href="#market">Place a paper trade</a></p>'}</section>
     <section class="panel automated-fills"><div class="panel-head"><h2>Automated practice fills</h2></div>
-    ${practice.length?fillsTable(practice,config):'<p class="empty">No automated practice fills recorded.</p>'}</section></section>`;
+    ${practice.length?fillsTable(practice,config):'<p class="empty">No automated practice fills recorded.</p>'}</section>
+    ${checks.length?`<section class="panel check-fills"><div class="panel-head"><h2>Release and audit fills</h2></div>${fillsTable(checks,config)}</section>`:''}</section>`;
 }
 export function personalTape(data) {
   if(!data)return '<p class="empty">Fill records unavailable. <button class="text-link" data-act="refresh-tape">Retry</button></p>';

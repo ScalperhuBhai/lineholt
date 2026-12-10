@@ -6,7 +6,7 @@ const {spawnSync} = require('node:child_process');
 const {chromium} = require('playwright');
 
 const mode=process.env.LINEHOLT_TOUR_MODE||'offline';
-const base=new URL(process.env.LINEHOLT_URL||'http://localhost:8080/');
+const base=new URL(process.env.LINEHOLT_URL||'http://localhost:8080/terminal/');
 const output=path.resolve(process.env.LINEHOLT_ARTIFACTS||'artifacts/reviewer');
 const record=process.env.LINEHOLT_RECORD==='1';
 const notify=message=>console.log(message);
@@ -17,6 +17,7 @@ assert.ok(mode==='sepolia'?base.protocol==='https:':local.has(base.hostname),'Us
 assert.ok(!record||mode==='local','Record from the local chain profile');
 
 function url(screen) {const dest=new URL(base);dest.hash=screen;return dest.href;}
+const site=relative=>new URL(/\/terminal\/(?:index\.html)?$/.test(base.pathname)?'../'+relative:'./'+relative,base).href;
 const apiPath=route=>new URL(/\/terminal\/(?:index\.html)?$/.test(base.pathname)?'../api/'+route:'./api/'+route,base).href;
 async function json(page, route) {
   const res=await page.request.get(apiPath(route));
@@ -73,7 +74,7 @@ async function navCoverage(page) {
   const view=page.viewportSize();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Page overflows viewport');
   const links=await page.locator('.navigation a').evaluateAll(nodes=>nodes.map(n=>({left:n.getBoundingClientRect().left,right:n.getBoundingClientRect().right,width:n.offsetWidth})));
-  assert.equal(links.length,5);
+  assert.equal(links.length,6);
   for(const link of links)assert.ok(link.left>=0&&link.right<=view.width&&link.width>0,'Clipped navigation item');
 }
 function spawn(command,args) {
@@ -185,6 +186,39 @@ function watch(page) {
   page.on('console',m=>{if(m.type()==='error')errors.console.push(m.text());});
   return errors;
 }
+// The landing links the terminal and the explorer. The explorer reads the chain this engine publishes to:
+// local Anvil for the chain profile, otherwise the public Arbitrum Sepolia deployment.
+async function explorer(browser,width,fillId) {
+  const context=await browser.newContext({viewport:{width,height:width<500?780:900},isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce',serviceWorkers:'block'});
+  try {
+    const page=await context.newPage();page.setDefaultTimeout(20000);const errors=watch(page);
+    await page.goto(site(''));
+    for(const href of ['./terminal/','./explorer/'])assert.ok(await page.locator(`a[href="${href}"]`).count(),'Landing lacks '+href);
+    checkErrors(errors);
+    await page.goto(site('explorer/'));
+    const title=await page.locator('#page-title').innerText();
+    assert.equal(title,mode==='local'?'Lineholt on local Anvil':'Lineholt on Arbitrum');
+    if(mode==='offline'){
+      await page.locator('#mode-note').waitFor();
+      await page.locator('#sync').filter({hasText:/Chain checked|Chain data unavailable/}).waitFor({timeout:60000});
+      const online=/Chain checked/.test(await page.locator('#sync').innerText());
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Explorer overflows viewport');
+      if(online)checkErrors(errors);else assert.deepEqual(errors.page,[],'Page exceptions');
+      return {width,explorer:online?'public Sepolia read':'offline (no network)',landing:'links checked'};
+    }
+    await page.locator('#sync').filter({hasText:/Chain checked/}).waitFor({timeout:60000});
+    const button=page.locator(`#feed button[data-fill="${fillId}"]`);
+    for(let i=0;i<20&&!await button.count();i++){await sleep(3000);await page.locator('#refresh').click();await page.locator('#refresh:not([disabled])').waitFor({timeout:60000});}
+    await button.first().click();
+    await page.locator('#proof-state').filter({hasText:/^Verified\./}).waitFor({timeout:45000});
+    const proof=await page.locator('#proof-state').innerText();
+    await page.locator('#close-proof').click();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Explorer overflows viewport');
+    await snap(page,'explorer-'+width);
+    checkErrors(errors);
+    return {width,explorer:'fill verified',proof,fills:await page.locator('#fill-count').innerText(),landing:'links checked'};
+  }finally{await context.close();}
+}
 function checkErrors(errors){assert.deepEqual(errors.page,[],'Page exceptions');assert.deepEqual(errors.console,[],'Console errors');}
 async function phone(browser,width,desktopResult) {
   const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'});
@@ -201,7 +235,7 @@ async function phone(browser,width,desktopResult) {
       await snap(page,'phone-'+width+'-verified');
     }else await snap(page,'phone-'+width+'-tape');
     checkErrors(errors);
-    return {width,navigation:'all five links visible',proof:mode==='offline'?'local only':'verified',consoleErrors:0,pageErrors:0};
+    return {width,navigation:'all six links visible',proof:mode==='offline'?'local only':'verified',consoleErrors:0,pageErrors:0};
   }finally{await context.close();}
 }
 (async()=>{
@@ -210,6 +244,8 @@ async function phone(browser,width,desktopResult) {
   try{
     const result=await desktop(browser);result.phones=[];
     for(const width of [360,390]) result.phones.push(await phone(browser,width,result));
+    result.explorer=[];
+    for(const width of [1440,360]) result.explorer.push(await explorer(browser,width,result.fillId));
     fs.writeFileSync(path.join(output,'trade-tour.json'),JSON.stringify(result,null,2)+'\n');
     notify(JSON.stringify(result));
   }finally{await browser.close();}

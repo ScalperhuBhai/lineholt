@@ -50,6 +50,7 @@ If the deployment platform has a Solidity compiler in a nonstandard path, pass `
 | `TAPE_DB` | Existing, initialized Rust engine SQLite database on a local writable filesystem |
 | `TAPE_CHAIN_ID` | 421614 for Arbitrum Sepolia or 31337 for an isolated Anvil |
 | `TAPE_RPC_URL` | RPC for that exact chain |
+| `TAPE_RPC_URLS` | Optional comma-separated failover list for the same chain (overrides `TAPE_RPC_URL`). Calls move to the next endpoint on an error and return to the first five minutes later |
 | `TAPE_CONTRACT`, `TAPE_RECORDER` | Deployed trade-tape address and its immutable recorder |
 | `TAPE_KEYSTORE`, `TAPE_PASSWORD_FILE` | Readable encrypted Ethereum keystore and a private password file |
 | `TAPE_DAILY_CAP_WEI` | Maximum daily fee exposure in integer wei |
@@ -57,7 +58,7 @@ If the deployment platform has a Solidity compiler in a nonstandard path, pass `
 | `TAPE_MAX_BACKGROUND_TX_PER_DAY`, `TAPE_BACKGROUND_CAP_WEI` | Additional UTC ceilings for wholly automatic practice traffic, default one quarter of daily count (at least one) and fees. Set the count to 0 to reserve all slots for markets with visitor fills. |
 | `TAPE_MIN_BALANCE_WEI` | Minimum balance to preserve after the maximum estimated transaction fee |
 | `TAPE_CONFIRMATIONS` | Blocks including the inclusion block, default 3 |
-| `TAPE_GENESIS_BLOCK` | Optional deployment block to check against the compiled runtime |
+| `TAPE_GENESIS_BLOCK` | Optional deployment block to check against the compiled runtime. Best effort: pruned public nodes cannot serve old state, so when no endpoint can, the worker logs it and relies on the latest runtime and recorder checks |
 | `TAPE_STATE_DIR` | Private local signer/bootstrap directory, default `tape-worker/` beside the database |
 | `TAPE_CAST`, `TAPE_POLL_SECONDS` | Optional Foundry executable path and poll interval, default 3 seconds |
 
@@ -67,7 +68,7 @@ Launch `python3 -B contracts/tape/anchor.py run` with those environment values, 
 
 The worker reads only fills recorded under its exact chain and contract. Each domain’s sequence comes from SQLite. An offline domain is permanently separate. At 50 waiting fills or an oldest fill age of 30 seconds, it checks the next on-chain sequence, computes ABI calldata and Merkle root, estimates fees and reserves the full signed gas ceiling. Each signed batch uses zero ETH value. A single writer lock and a durable journal entry precede broadcast. A restart or dropped transaction reuses the same signed bytes. The recorder should have no unrelated pending transactions.
 
-The queue prioritizes a market with a signed fill, then any market with a visitor fill, then wholly automated practice markets. Within a priority group it serves the least recently anchored market first. A queued visitor behind earlier automatic fills advances its market’s contiguous prefix. When a complete batch exceeds the fee or remaining-balance allowance, the worker estimates shorter prefixes and can choose a different eligible market. One small-wallet profile allows eight total and one background transaction per UTC day, caps total daily expenditure at 45,000,000,000,000 wei, and preserves 15,000,000,000,000 wei in the recorder.
+The queue prioritizes a market with a signed fill, then any market with a visitor fill, then wholly automated practice markets. Within a priority group it serves the least recently anchored market first. A queued visitor behind earlier automatic fills advances its market’s contiguous prefix. When a complete batch exceeds the fee or remaining-balance allowance, the worker estimates shorter prefixes and can choose a different eligible market. The Arbitrum Sepolia profile allows 24 total and 12 background transactions per UTC day. It caps total daily expenditure at 29,000,000,000,000 wei (28,000,000,000,000 for background) and preserves 15,000,000,000,000 wei in the recorder, so the funded balance lasts at least 30 days at any traffic. An unreachable RPC during startup keeps the status `offline` and retries with backoff. Only an identity mismatch stops the worker.
 
 A Merkle leaf is Keccak-256 of ABI-encoded `(bytes32 marketId,uint64 seq,bytes32 fillId,uint8 outcome,uint8 side,uint8 price,uint64 shares,bytes32 makerTag,bytes32 takerTag,address signer,bytes32 orderDigest)`. Nodes follow stored sequence order. At each level, duplicate an odd final node, sort each adjacent pair by its 32-byte value and hash their concatenation.
 

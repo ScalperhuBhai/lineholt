@@ -151,16 +151,19 @@ async fn web(State(app): State<Shared>, OriginalUri(uri): OriginalUri, h: Header
     if path == "/placement" {
         return Redirect::permanent("placement/").into_response();
     }
-    if path == "/terminal" {
+    if matches!(path, "/terminal" | "/explorer") {
         // A relative location retains any mount prefix set by the public proxy.
+        let directory = path.trim_start_matches('/');
         let location = match uri.query() {
-            Some(query) => format!("terminal/?{query}"),
-            None => "terminal/".to_owned(),
+            Some(query) => format!("{directory}/?{query}"),
+            None => format!("{directory}/"),
         };
         return Redirect::permanent(&location).into_response();
     }
     let asset = if path == "/placement/" {
         "/placement/index.html"
+    } else if path == "/explorer/" {
+        "/explorer/index.html"
     } else if path == "/" && app.assets.contains_key("/welcome.html") {
         "/welcome.html"
     } else if let Some(relative) = path.strip_prefix("/terminal/") {
@@ -235,6 +238,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     )
     .await
     .map_err(|e| e.1)?;
+    let schedule = practice::Schedule::parse(
+        env::var("LINEHOLT_PRACTICE_CADENCE").ok().as_deref(),
+        env::var("LINEHOLT_PRACTICE_BURST").ok().as_deref(),
+    )?;
     placement_exchange::init(&app.db).await?;
     featured::seed(&app.db).await.map_err(|e| e.1)?;
     let runner = app.db.clone();
@@ -248,6 +255,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     });
+    if let Some(schedule) = schedule {
+        eprintln!(
+            "Automated practice desk: {} tick(s) every {} s",
+            schedule.burst, schedule.every
+        );
+        tokio::spawn(practice::drive(app.db.clone(), schedule));
+    }
     let endpoints = Router::new()
         .merge(placement_exchange::routes())
         .route("/api/tape", get(tape::list))

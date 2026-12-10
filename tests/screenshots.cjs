@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const base = new URL(process.env.LINEHOLT_URL || 'http://localhost:8080');
+const base = new URL(process.env.LINEHOLT_URL || 'http://localhost:8080/terminal/');
 const destination = process.env.LINEHOLT_SCREENSHOTS || path.join('artifacts', 'screenshots');
 
 async function openScreen(page, hash, screen) {

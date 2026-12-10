@@ -4,6 +4,10 @@ The Rust executable serves the browser bundle and JSON API on one origin. The br
 
 | Entry | Purpose |
 | --- | --- |
+| `GET /` | Landing page (`web/welcome.html` and `web/welcome/`), the same page served at vixitai.com/lineholt. |
+| `GET /terminal/` | Trading terminal: market, broker placement, evidence, event catalog, trade tape and paper portfolio. |
+| `GET /explorer/` | Chain explorer. Reads TradeTape and the settlement registry directly from public RPCs, labels fill sources through `/api/tape` and verifies Merkle roots in the browser. With a local engine bound to Anvil (chain 31337) it reads that chain instead. |
+| `GET /api/tape`, `GET /api/tape/{fillId}` | Publication status, recent fills with their source and anchor, and the Merkle path for one fill. |
 | `GET /healthz` | Service and database readiness. |
 | `POST /api/session` | Establish or resume the browser’s local paper session. |
 | `GET /api/featured/rules` | Public Los Angeles scenario, seed desk and payout rule. |
@@ -42,6 +46,6 @@ The default `demo` profile retains up to 2,000 active sessions, admits 120 new s
 
 The engine validates an EIP-712 order before matching. The signature binds the market, side, outcome, limit, size, nonce, expiry, chain ID and tape address. A unique nonce prevents a signed order from executing twice. Matching, credit movements and fill insertion commit in the same SQLite transaction. Each pseudonymous participant tag uses a secret installation salt. The public API supplies the original wallet evidence for a signed maker or taker.
 
-A separate publisher reads committed fills so network latency and signing never sit in the order path. It keeps one in-flight journal and a contiguous sequence for each market and deployment. It reserves its fee ceiling before submission and checks the actual receipt, logs and block before recording confirmation. An observed practice round may generate automated fills. The tape labels these separately from visitor trades. A local offline fill keeps its original local domain.
+A separate publisher reads committed fills so network latency and signing never sit in the order path. It keeps one in-flight journal and a contiguous sequence for each market and deployment. It reserves its fee ceiling before submission and checks the actual receipt, logs and block before recording confirmation. An observed practice round may generate automated fills. The tape labels these separately from visitor trades. `LINEHOLT_PRACTICE_CADENCE` (seconds, 60 to 86,400) makes the engine run the automated desk itself, `LINEHOLT_PRACTICE_BURST` ticks (default 2) ten minutes past each cadence boundary. Visitor requests then only read the round, so automated on-chain volume is fixed and does not depend on traffic. The Arbitrum Sepolia deployment uses 7,200 seconds and 2 ticks. Unset, a viewer's request advances the round every four seconds, which is how the Docker tour behaves. A local offline fill keeps its original local domain.
 
 The browser validates the selected leaf against the receipt and Merkle root. The Python verifier checks every fill against the batch calldata, the canonical transaction block and the authorized recorder. With a wallet witness it also recomputes the typed digest and calls the EVM recovery precompile. [Wire format and operator settings](../contracts/tape/README.md) · [Verifier](../tests/verify_trades.py)

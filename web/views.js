@@ -45,7 +45,7 @@ export function marketView(state, screen, draft, chartMode, blotter) {
       ${ticket(state,draft)}
       <section class="panel blotter"><div class="panel-head">${tabs([['orders',`Open orders (${state.orders.length})`],['positions','Positions'],['activity',isCommunity?'Trades':'Activity']],blotter,'blotter','Portfolio detail')}</div>
       ${blotter==='orders'?orders(state.orders):blotter==='positions'?positions(account):activity(state)}${blotter==='orders'?'':'<div id="personal-fills"></div>'}</section>
-      <section class="panel account"><div class="panel-head"><h2>Paper account</h2></div>
+      <section class="panel account"><div class="panel-head"><h2>Paper account</h2><a class="text-link" href="#account">Portfolio</a></div>
       ${reviewRows([['Available',credits(account.available)],['Reserved',credits(account.reserved)],['Yes shares',number(account.positions.yes)],['No shares',number(account.positions.no)]])}</section>
     </div><div class="market-actions"><button type="button" class="secondary" data-act="rules">${isCommunity?'Rules & resolution':'Review settlement'}</button>
     <a href="#evidence" class="text-link">Mesa archive &amp; evidence</a>${screen==='market'&&market.status==='settled'?'<button class="text-link" data-act="reset">Reset Los Angeles scenario</button>':''}</div></section>`;
@@ -92,7 +92,7 @@ export function placementView(p){
     <div class="capacity-track" aria-label="${pct}% indicated">${p.bids.map((b,i)=>`<i class="c${i%3}" style="width:${100*b.amount/p.limit}%"></i>`).join('')}</div>
     <div class="bar-caption"><span>${pct}% indicated</span><strong>${dollars(p.remaining)} remaining</strong></div></div>
     <div class="panel-head inner-head"><h2>Desk allocations</h2></div>
-    ${table(['Underwriting desk','Line','Annual rate','Premium'],p.bids.map((b,i)=>`<tr><td><i class="line-key c${i%3}"></i>${esc(b.desk)}${b.own?' (you)':''}</td><td>${dollars(b.amount)}</td><td>${(b.rateBps/100).toFixed(2)}%</td><td>${dollars(b.premium)}</td></tr>`))}
+    ${table(['Underwriting desk','Line','Annual rate','Premium'],p.bids.map((b,i)=>`<tr><td><i class="line-key c${i%3}"></i>${esc(b.desk)}${b.own?' (you)':''}</td><td data-label="Line">${dollars(b.amount)}</td><td data-label="Annual rate">${(b.rateBps/100).toFixed(2)}%</td><td data-label="Premium">${dollars(b.premium)}</td></tr>`))}
     <div class="premium"><span>Annual indicated premium</span><b>${dollars(p.premium)}</b></div></section>
     <aside class="panel"><div class="panel-head"><h2>Your desk bid</h2>${pill('Paper')}</div>
     <form class="form-body" id="bid-form"><label>Capacity offered ($)<input name="amount" type="number" min="1" max="300000" step="1" required value="${own?.amount??300000}"></label><label>Annual rate (%)<input name="rate" type="number" min="0.01" max="100" step="0.01" required value="${((own?.rateBps??350)/100).toFixed(2)}"></label>
@@ -115,9 +115,27 @@ export function evidenceView(state, manifest){
 }
 export function catalogView(data){
   const builtins=[{href:'#market',category:'Seeded scenario',title:'Los Angeles wildfire rehearsal',detail:'Seed desk and personal paper wallet'},{href:'#mesa',category:'Historical replay',title:mesaMeta.title,detail:'San Bernardino County · March 29, 2026'}];
-  const rooms=(data.events||[]).filter(m=>m.kind!=='practice'&&m.kind!=='featured').map(m=>({href:'#event/'+encodeURIComponent(m.id),category:'Published event',title:m.title,detail:m.status==='settled'?'Settled '+title(m.result):m.status==='closed'?'Awaiting resolution':'Open for trading'}));
+  // Past browser/cohort checks have clock-stamped titles from the two QA tools.
+  // The creator and anyone with the direct URL can still visit those markets.
+  const qaTitle=/^Mesa archive (?:QA \d{2}:\d{2}:\d{2}\.\d{3}|cohort check · \d{2}:\d{2}:\d{2}) UTC$/;
+  const rooms=(data.events||[]).filter(m=>m.kind!=='practice'&&m.kind!=='featured'&&
+    (m.isCreator||m.status!=='settled'||!qaTitle.test(m.title))).map(m=>({
+    href:'#event/'+encodeURIComponent(m.id),
+    category:m.title==='Los Angeles · M4.0 earthquake'&&m.question?.includes('November 30, 2026 UTC')?'USGS pilot':'Published event',
+    title:m.title,detail:m.status==='settled'?'Settled '+title(m.result):m.status==='closed'?'Awaiting resolution':'Open for trading'
+  }));
   return `<section data-screen="events">${heading('California · Event markets','Event catalog','Open a seeded replay or a locally published paper market.', '<a class="primary" href="#create">Create event</a>')}
     <div class="catalog">${[...builtins,...rooms].map(m=>`<a class="panel catalog-item" href="${esc(m.href)}"><span class="eyebrow">${esc(m.category)}</span><h2>${esc(m.title)}</h2><p>${esc(m.detail)}</p><span class="text-link">Open market</span></a>`).join('')}</div></section>`;
+}
+export function portfolioView(featured,mesa,community){
+  const balance=a=>[['Available credits',credits(a.available)],['Reserved credits',credits(a.reserved)]];
+  const desk=(label,href,state)=>`<section class="panel account"><div class="panel-head"><h2>${label}</h2><a class="text-link" href="${href}">Open desk</a></div>
+    ${reviewRows([...balance(state.account),['Yes shares',number(state.account.positions.yes)],['No shares',number(state.account.positions.no)],['Open orders',number(state.orders.length)]])}</section>`;
+  return `<section data-screen="account">${heading('Your session','Paper portfolio','The two rehearsals have separate balances. Published markets share one community wallet.')}
+    <div class="portfolio-grid">${desk('Los Angeles rehearsal','#market',featured)}${desk('Mesa replay','#mesa',mesa)}
+    <section class="panel account"><div class="panel-head"><h2>Community wallet</h2><a class="text-link" href="#events">Event catalog</a></div>
+    ${reviewRows(balance(community.wallet))}${community.portfolio.length?community.portfolio.map(h=>`<div class="panel-head inner-head"><a class="text-link" href="#event/${encodeURIComponent(h.id)}">${esc(h.title)}</a></div>
+    ${reviewRows([['Yes shares',number(h.positions.yes)],['No shares',number(h.positions.no)],['Open orders',number(h.openOrders)]])}`).join(''):empty('No community positions or open orders.')}</section></div></section>`;
 }
 export function createView(){
   const local=t=>new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,16);

@@ -2,6 +2,7 @@
 import argparse
 from copy import copy
 import hashlib
+from http.client import HTTPConnection, HTTPSConnection
 from http.cookiejar import CookieJar
 import json
 import math
@@ -44,6 +45,21 @@ class Client:
 
     def action(self, route, kind, **fields):
         return self.request(route, {'type': kind, 'requestId': uuid.uuid4().hex, **fields})
+
+
+def pages(client):
+    """The landing, terminal and chain explorer share one origin, as on the hosted site."""
+    landing = client.raw('/').decode()
+    assert './terminal/' in landing and './explorer/' in landing, 'landing links'
+    assert 'data-nav="tape"' in client.raw('/terminal/').decode(), 'terminal'
+    assert '<h1 id="page-title">Lineholt on Arbitrum</h1>' in client.raw('/explorer/').decode(), 'explorer'
+    address = urlsplit(client.base)
+    connection = (HTTPSConnection if address.scheme == 'https' else HTTPConnection)(address.netloc, timeout=10)
+    connection.request('GET', address.path + '/explorer')
+    reply = connection.getresponse()
+    assert reply.status == 308 and reply.getheader('Location') == 'explorer/', ('explorer redirect', reply.status)
+    connection.close()
+    assert b'export function useLocal' in client.raw('/explorer/chain.js'), 'explorer local mode'
 
 
 def account(state, available, reserved, yes, no=0):
@@ -199,6 +215,7 @@ def main():
     base = os.environ.get('LINEHOLT_URL', 'http://localhost:8080')
     client, observer = Client(base), Client(base)
     wait_for_health(client)
+    pages(client)
     first = client.request('/api/session', {})
     account(first, 1_000_000, 0, 0)
     observer.request('/api/session', {})
@@ -221,6 +238,7 @@ def main():
             assert state[key] == expected[key], (route, key)
     assert resumed.request('/api/state')['placement'] == historical['placement']
     assert resumed.request('/api/events/' + event_id)['meta']['isCreator'] is True
+    print('Served the landing, terminal and chain explorer.')
     print('Passed partial fill, retry, cancellation, sale, both settlements, paper placement, event creation and session isolation.')
     print('Persistence verified after Docker restart.' if args.restart else 'Persistence verified in a new HTTP client.')
 

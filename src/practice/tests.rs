@@ -175,3 +175,47 @@ async fn atomic_tick_recovery_anonymous_view_normal_visitor_actions_and_committe
     );
     service.db.close().await;
 }
+
+#[test]
+fn schedule_parses_bounds_and_runs_ten_minutes_past_the_boundary() {
+    assert_eq!(Schedule::parse(None, None), Ok(None));
+    assert_eq!(Schedule::parse(Some("0"), Some("9")), Ok(None));
+    let s = Schedule::parse(Some("7200"), None).unwrap().unwrap();
+    assert_eq!(
+        s,
+        Schedule {
+            every: 7200,
+            burst: 2
+        }
+    );
+    for bad in ["59", "86401", "-5", "2h"] {
+        assert!(Schedule::parse(Some(bad), None).is_err());
+    }
+    assert!(Schedule::parse(Some("60"), Some("0")).is_err());
+    assert!(Schedule::parse(Some("60"), Some("9")).is_err());
+    let day = 20_000 * 86_400;
+    assert_eq!(s.next_run(day), day + 600);
+    assert_eq!(s.next_run(day + 600), day + 7800);
+    assert_eq!(s.next_run(day - 1), day + 600);
+    let minute = Schedule::parse(Some("60"), Some("1")).unwrap().unwrap();
+    assert_eq!(minute.next_run(day + 30), day + 60);
+}
+
+#[tokio::test]
+async fn burst_of_ticks_records_automated_fills_in_one_round() {
+    let path = crate::tests::DatabaseFile::new();
+    let service = app(&path).await;
+    let t = now().div_euclid(HOUR) * HOUR + 600;
+    for i in 0..2 {
+        advance(&service.db, t + i * TICK).await.unwrap();
+    }
+    let rooms: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM community_rooms WHERE creator='@practice'")
+            .fetch_one(&service.db)
+            .await
+            .unwrap();
+    assert_eq!(rooms, 1);
+    let feed = feed(State(service.clone())).await.unwrap().0;
+    assert!(feed["tape"].as_array().unwrap().len() >= 2);
+    service.db.close().await;
+}

@@ -1,0 +1,43 @@
+.chain-section {
+  border-block-end:1px solid var(--line);
+  background:var(--canvas);
+}
+.chain-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  gap:clamp(32px,7vw,108px);
+  align-items:center;
+  padding-block:clamp(48px,6vw,96px);
+}
+.chain-copy p:not(.overline) {
+  max-width:46ch;
+  margin:0 0 22px;
+  color:var(--muted);
+  font-size:clamp(16px,1.2vw,19px);
+  line-height:1.55;
+}
+.chain-copy .primary {display:inline-flex;align-items:center;gap:12px}
+.chain-receipt {
+  margin:0;
+  padding:clamp(18px,2.6vw,36px);
+  min-width:0;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+  font-variant-numeric:tabular-nums;
+}
+.chain-receipt figcaption {display:grid;gap:6px}
+.chain-receipt figcaption strong {font:620 clamp(21px,2.2vw,34px)/1.12 var(--head);letter-spacing:-.035em}
+.chain-receipt figcaption span,.chain-receipt a span {font:500 12px/1.45 var(--mono);color:var(--muted)}
+.chain-receipt table {width:100%;margin:24px 0 10px;border-collapse:collapse}
+.chain-receipt th,.chain-receipt td {padding:11px 0;border-block-end:1px solid var(--light-line);text-align:end}
+.chain-receipt th:first-child {text-align:start}
+.chain-receipt thead th {font:530 13px/1.45 var(--sans);color:var(--muted)}
+.chain-receipt tbody th,.chain-receipt td {font-size:17px}
+.chain-receipt tbody th {color:var(--bid)}
+.chain-receipt a {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;min-height:44px;font-size:14px;font-weight:600}
+.chain-receipt a:hover {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px) {
+  .chain-layout {grid-template-columns:minmax(0,1fr);gap:24px}
+  .chain-receipt table {margin-top:16px}
+}

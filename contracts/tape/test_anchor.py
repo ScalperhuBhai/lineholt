@@ -7,7 +7,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from anchor import Batch, JOURNAL, Worker, cast, contract_address, init_local
+from anchor import RPC, Batch, JOURNAL, RpcError, Worker, cast, contract_address, init_local
 from wire import ZERO_ADDRESS, hx, keccak, runtime, u
 
 
@@ -183,6 +183,50 @@ class Pipeline(unittest.TestCase):
             self.db.execute('UPDATE tape_config SET chain_id=31337,contract=?',(cfg.contract,))
             init_local(local,cfg,self.db)
             self.assertEqual((fixture['deploys'],fixture['funds']),(1,1))
+
+    def test_rpc_failover_sticks_to_the_endpoint_that_answered(self):
+        calls=[]
+        def once(_self,url,method,params):
+            calls.append(url)
+            if url=='https://primary.invalid': raise RpcError(method+' RPC error -32000')
+            return '0x1'
+        with patch.object(RPC,'once',once):
+            rpc=RPC('https://primary.invalid, https://fallback.invalid')
+            self.assertEqual(rpc('eth_blockNumber'),'0x1')
+            self.assertEqual(rpc.url,'https://fallback.invalid')
+            self.assertEqual(rpc('eth_blockNumber'),'0x1')
+        self.assertEqual(calls,['https://primary.invalid','https://fallback.invalid','https://fallback.invalid'])
+        with patch.object(RPC,'once',lambda *_: (_ for _ in ()).throw(RpcError('down'))):
+            with self.assertRaisesRegex(RpcError,'down'): RPC(['https://a.invalid','https://b.invalid'])('eth_chainId')
+
+    def bind_with(self, archive):
+        self.c.genesis=5
+        code=runtime(self.c.recorder)
+        def chain(method,*params):
+            if method=='eth_getCode':
+                if params[1]=='latest': return code
+                return archive(params)
+            if method=='eth_call': return hx(bytes.fromhex(self.c.recorder[2:]).rjust(32,b'\0'))
+            return self.rpc(method,*params)
+        self.w.rpc=chain
+        with patch('anchor.cast',return_value=self.c.recorder):
+            self.w.bind()
+
+    def test_bind_accepts_pruned_deployment_state_but_not_a_mismatch(self):
+        def pruned(_):
+            raise RpcError('eth_getCode RPC error -32000')
+        self.bind_with(pruned)
+        self.assertEqual(self.db.execute('SELECT recorder FROM tape_worker_binding').fetchone()[0],self.c.recorder)
+        with self.assertRaisesRegex(ValueError,'configured deployment block'):
+            self.bind_with(lambda _: '0x')
+
+    def test_lagging_endpoint_does_not_rewind_a_checkpoint(self):
+        row=self.queue(); self.mined(row); self.rpc.height=31; self.w.step()
+        self.assertEqual(self.db.execute('SELECT count(*) FROM tape_batches').fetchone()[0],1)
+        original=self.w.rpc
+        self.w.rpc=lambda method,*params: None if method=='eth_getBlockByNumber' and params[0]!='0x0' else original(method,*params)
+        with self.assertRaisesRegex(RpcError,'behind'): self.w.rewind()
+        self.assertEqual(self.db.execute('SELECT count(*) FROM tape_batches').fetchone()[0],1)
 
     def test_runtime_and_create_address(self):
         self.assertIn(self.c.recorder[2:],runtime(self.c.recorder))

@@ -2,7 +2,7 @@ import './geography/map.js';
 import {personalTape,publicTape,detailView,checkOnChain} from './assets/tape.js';
 import {walletChoices,walletHint,authorizeOrder} from './assets/order-wallet.js';
 import {isHash} from './assets/proof.js';
-import {esc,title,number,credits,cents,dollars,time,reviewRows,mesaMeta,orderPrice,marketView,placementView,evidenceView,catalogView,createView} from './views.js';
+import {esc,title,number,credits,cents,dollars,time,reviewRows,mesaMeta,orderPrice,marketView,placementView,evidenceView,catalogView,portfolioView,createView} from './views.js';
 
 const $ = (selector, node=document) => node.querySelector(selector);
 const workspace=$('#workspace'), dialog=$('#dialog');
@@ -20,10 +20,13 @@ function displayTheme(t) {
   const label=t==='light'?'Use dark theme':'Use light theme';
   $('#theme').setAttribute('aria-label',label); $('#theme').title=label;
 }
-try {displayTheme(localStorage.getItem('lineholt.paper.theme')==='light'?'light':'dark');} catch {displayTheme('dark');}
+try {
+  const saved=localStorage.getItem('lineholt.theme')||localStorage.getItem('lineholt.paper.theme');
+  displayTheme(saved==='dark'?'dark':'light');
+} catch {displayTheme('light');}
 $('#theme').addEventListener('click',()=>{
   const next=document.documentElement.dataset.theme==='light'?'dark':'light';
-  displayTheme(next);try {localStorage.setItem('lineholt.paper.theme',next);} catch {}
+  displayTheme(next);try {localStorage.setItem('lineholt.theme',next);} catch {}
 });
 
 function locationRoute() {
@@ -36,6 +39,7 @@ function locationRoute() {
   }
   if(hash==='placement'||hash==='evidence'||hash==='mesa')return {screen:hash,path:'state',action:'action'};
   if(hash==='events'||hash==='create')return {screen:hash,path:'events',action:'events'};
+  if(hash==='account')return {screen:'account'};
   return {screen:'market',path:'featured',action:'featured/action'};
 }
 function announce(message) {
@@ -138,7 +142,9 @@ async function load({initial=false}={}){
   const seq=++requestSequence, requested=route;
   busy=true;
   try {
-    const [next,,personal]=await Promise.all([requested.screen==='tape'?latestPublicTape():read(requested.path),
+    const page=requested.screen==='account'?Promise.all([read('featured'),read('state'),read('events')]):
+      requested.screen==='tape'?latestPublicTape():read(requested.path);
+    const [next,,personal]=await Promise.all([page,
       requested.screen==='evidence'?evidence():null,
       initial&&['market','mesa','event'].includes(requested.screen)?read('tape?mine=true&limit=50&market='+encodeURIComponent(wireMarket(requested))).catch(()=>null):null]);
     if(seq!==requestSequence||route!==requested)return;
@@ -179,6 +185,7 @@ function render(){
   else if(screen==='placement')workspace.innerHTML=placementView(model.placement);
   else if(screen==='evidence')workspace.innerHTML=evidenceView(model,manifest);
   else if(screen==='create')workspace.innerHTML=createView();
+  else if(screen==='account')workspace.innerHTML=portfolioView(...model);
   else workspace.innerHTML=catalogView(model);
   if(isMarket()){
     const ref=draft.outcome==='yes'?model.market.lastPrice:100-model.market.lastPrice;

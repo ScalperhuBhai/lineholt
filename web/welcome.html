@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#142b23" name="theme-color"/>
+<meta content="Bid on a fictional California home insurance placement, trade paper event outcomes, and verify recorded fills on Arbitrum Sepolia." name="description"/>
+<title>Lineholt — An auction for home insurance</title>
+<link href="./assets/lineholt-ridge.svg" rel="icon" type="image/svg+xml"/>
+
+
+<script src="./welcome/home.js"></script>
+<link href="./welcome/home.css" rel="stylesheet"/>
+<link href="./welcome/quote-scene.css" rel="stylesheet"/>
+<link href="./welcome/field.css" rel="stylesheet"/>
+<link href="./welcome/tour/tour.css" rel="stylesheet"/>
+<script defer="" src="./vendor/lenis.min.js"></script>
+<script defer="" src="./vendor/gsap.min.js"></script>
+<script defer="" src="./welcome/motion.js"></script>
+<script defer="" src="./welcome/feed.js"></script>
+<script defer="" src="./welcome/quote-scene.js"></script>
+<script defer="" src="./welcome/atlas.js"></script>
+<script defer="" src="./welcome/tour/tour.js"></script>
+<link as="font" crossorigin="" href="./design/inter-tight.woff2" rel="preload" type="font/woff2"/><link href="./design/edition.css" rel="stylesheet"/><script defer="" src="./design/edition.js"></script><link rel="stylesheet" href="./polish/hero.css"/>
+<link rel="stylesheet" href="./polish/book.css"/><script defer="" src="./polish/book.js"></script>
+<link href="./welcome/header.css" rel="stylesheet"/>
+<link href="./welcome/chain.css" rel="stylesheet"/>
+<script defer src="./welcome/header.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead lh-masthead">
+  <div class="lh-mast-row">
+    <a class="lh-wordmark" href="./" aria-label="Lineholt home"><span class="ridge" aria-hidden="true"></span>Lineholt</a>
+    <nav class="lh-mast-nav" aria-label="Main navigation">
+      <a class="lh-nav-item lh-direct" href="#coverage-brief">Insurance auction</a>
+      <a class="lh-nav-item lh-direct" href="#practice-feed">Event markets</a>
+      <a class="lh-nav-item lh-direct" href="./explorer/">Arbitrum explorer</a>
+      <details class="mobile-menu lh-directory">
+        <summary class="lh-nav-item"><span class="lh-wide-label">Explore</span><span class="lh-small-label">Menu</span><span class="lh-chevron" aria-hidden="true"></span></summary>
+        <div class="lh-menu-panel" data-lenis-prevent>
+          <div class="lh-menu-groups">
+            <div class="lh-menu-group" role="group" aria-labelledby="nav-auction">
+              <strong id="nav-auction">Insurance auction</strong>
+              <a href="#coverage-brief">How it works</a><a href="#quote-story">Follow a bid</a><a href="#price-lab">Quote calculator</a>
+            </div>
+            <div class="lh-menu-group" role="group" aria-labelledby="nav-markets">
+              <strong id="nav-markets">Event markets</strong>
+              <a href="#practice-feed">Order book</a><a href="#evidence-file">Settlement record</a><a href="#event-workshop">Write an event</a>
+            </div>
+            <div class="lh-menu-group" role="group" aria-labelledby="nav-resources">
+              <strong id="nav-resources">Resources</strong>
+              <a href="./explorer/">Arbitrum explorer</a><a href="#terminal-tour">Terminal tour</a><a href="#field-atlas">Field atlas</a><a href="#pilot-guide">Pilot guide</a><a href="#start-here">Choose a desk</a><a href="https://github.com/ScalperhuBhai/lineholt">GitHub</a>
+            </div>
+          </div>
+          <button type="button" id="theme" hidden><span class="scheme-icon" aria-hidden="true"></span><span data-theme-action>Switch theme</span></button>
+        </div>
+      </details>
+      <span class="lh-nav-line" aria-hidden="true"></span>
+    </nav>
+    <a class="lh-terminal-link" data-terminal-entry href="./terminal/">Open terminal <span class="lh-launch" aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main">
+<section class="lh-hero" aria-labelledby="hero-title">
+  <div class="lh-layout">
+    <div class="lh-intro">
+      <p class="lh-kicker"><i aria-hidden="true"></i>California wildfire pilot</p>
+      <h1 id="hero-title">Home insurance,<br><span>priced by auction.</span></h1>
+      <p class="lh-summary">Underwriting desks bid to cover a fictional home. Their bids set the annual price. A separate paper market trades event outcomes and records fills on Arbitrum Sepolia.</p>
+      <div class="lh-links">
+        <a class="auction-entry" data-placement-entry href="./terminal/#placement">Open the auction <span aria-hidden="true">↗</span></a>
+        <a class="markets-entry" href="./explorer/">Arbitrum explorer <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <section class="lh-terminal" id="exchange-book" aria-label="Example wildfire auction"><div class="ss-window ss-recede lh-window"><div class="ss-window__bar"><span class="ss-window__lights"><span class="ss-window__dot"></span><span class="ss-window__dot"></span><span class="ss-window__dot"></span></span><span class="lh-title"><i class="lh-bookmark" aria-hidden="true"></i>Wildfire bid book</span><span class="ss-window__spacer"></span><span class="lh-paper">Paper auction</span></div><div class="ss-window__body"><div class="lh-sheet" data-accepted="false"><div class="lh-parcel"><div class="lh-parcel-text"><span>Coverage requested</span><strong>$1,000,000</strong><span>Pacific Palisades, CA</span></div></div><div class="lh-details"><div class="lh-progress-head"><b><span class="ss-roll" data-variant="roll" data-align="start"><span class="ss-roll__mid"><span class="ss-roll__item" data-live="true">70%</span></span></span> filled</b><span><span class="ss-roll" data-variant="roll" data-align="end"><span class="ss-roll__mid"><span class="ss-roll__item" data-live="true">$300,000</span></span></span> open</span></div><div class="lh-progress" aria-hidden="true"><i></i><i></i><i></i></div><table class="lh-bids"><thead><tr><th scope="col">Desk</th><th scope="col">Coverage</th><th scope="col">Annual rate</th></tr></thead><tbody><tr><th scope="row"><span class="lh-key" aria-hidden="true"></span>Summit</th><td>$200,000</td><td>3.00%</td></tr><tr><th scope="row"><span class="lh-key" aria-hidden="true"></span>Pacific</th><td>$500,000</td><td>3.20%</td></tr><tr class="lh-last"><th scope="row"><span class="lh-key" aria-hidden="true"></span><span class="ss-roll" data-variant="fade" data-align="start"><span class="ss-roll__mid"><span class="ss-roll__item" data-live="true">Open line</span></span></span></th><td>$300,000</td><td><span class="ss-roll" data-variant="roll" data-align="end"><span class="ss-roll__mid"><span class="ss-roll__item" data-live="true">—</span></span></span></td></tr></tbody></table><div class="lh-total"><span>Annual cost so far</span><strong><span class="ss-roll" data-variant="roll" data-align="end"><span class="ss-roll__mid"><span class="ss-roll__item" data-live="true">$22,000</span></span></span></strong></div></div></div></div></div><div class="lh-action-line"><a class="lh-play" href="#quote-story">Follow the final bid →</a></div></section>
+  </div>
+</section>
+
+<nav aria-label="Jump to a chapter" class="chapter-index"><div class="wrap chapter-inner"><span>On this page</span><a href="#quote-story">Follow a bid</a><a href="#price-lab">Calculate a quote</a><a href="#terminal-tour">Preview the desks</a><a href="#chain-records">Verify a trade</a><a href="#evidence-file">Read a settlement</a></div></nav>
+<section aria-labelledby="brief-title" class="brief-section" id="coverage-brief"><div class="wrap brief-layout">
+<div><div class="overline"><i aria-hidden="true"></i> The insurance request</div><h2 data-type="" id="brief-title">Who covers the<br/><em>last $300,000?</em></h2><p>A homeowner in Pacific Palisades needs $1 million in wildfire insurance. In this paper exercise, a broker brings the request to several underwriting desks. Each desk names the share it can take and the annual rate it would charge.</p><a class="text-link" href="#quote-story">Watch the last bid</a></div>
+
+<div aria-label="Underwriting bids" class="capacity-gallery" role="region">
+<div class="gallery-window"><div class="card-source">
+<article class="bid-card summit"><div class="bid-cap"><span>Underwriting bid</span><i></i></div><strong>$200,000</strong><div class="bid-art"></div><div class="bid-sign"><b>Summit</b><span>3.00% annual rate</span></div></article>
+<article class="bid-card pacific"><div class="bid-cap"><span>Underwriting bid</span><i></i></div><strong>$500,000</strong><div class="bid-art"></div><div class="bid-sign"><b>Pacific</b><span>3.20% annual rate</span></div></article>
+<article class="bid-card open-line"><div class="bid-cap"><span>Open capacity</span><i></i></div><strong>$300,000</strong><div class="bid-art"></div><div class="bid-sign"><b>Final line</b><span>Awaiting a bid</span></div></article>
+</div></div><div class="bid-switch" hidden=""><button aria-label="Previous bid" data-dir="-1" type="button">←</button><span aria-atomic="true" aria-live="polite">Final line · 3 of 3</span><button aria-label="Next bid" data-dir="1" type="button">→</button></div></div></div></section>
+<section aria-labelledby="story-title" class="story-section" id="quote-story"><div class="wrap quote-layout">
+<div class="story-copy" data-reveal="">
+<div class="overline"><i aria-hidden="true"></i> Insurance auction walkthrough</div>
+<h2 data-type="" id="story-title">One home.<br/><em>Three desks.</em></h2>
+<p>Each desk chooses a share of the same fictional home and names its annual rate. Watch the last line complete the quote.</p>
+<a class="text-link" href="./terminal/#placement">Try a bid in the terminal</a>
+</div>
+<figure aria-label="Illustrative allocation of a one-million-dollar wildfire request" class="quote-figure" data-entry=""><p class="visually-hidden">Summit offers $200,000 at 3%, Pacific offers $500,000 at 3.2%, and your desk supplies $300,000 at 3.5%. The full annual quote is $32,500.</p>
+<div id="quote-example"><div class="quote-poster"><span>Pacific Palisades · Annual wildfire cover</span>
+<strong>$32,500 <small>/ year</small></strong><p>$1,000,000 allocated</p>
+<dl><div><dt>Summit Underwriting</dt><dd>$200,000 at 3.00%</dd></div><div><dt>Pacific Capacity</dt><dd>$500,000 at 3.20%</dd></div><div><dt>Your desk</dt><dd>$300,000 at 3.50%</dd></div></dl>
+</div></div>
+<figcaption><span>Illustrative quote · Before taxes and fees</span><button hidden="" id="quote-play" type="button">Play walkthrough</button></figcaption>
+</figure>
+</div></section>
+<section aria-labelledby="rate-title" class="rate-section" id="price-lab"><div class="wrap rate-layout">
+<div><div class="overline"><i aria-hidden="true"></i> Quote calculator</div><h2 data-type="" id="rate-title">How bids price<br/><em>the policy.</em></h2><p>Keep Summit and Pacific’s bids fixed. Change the annual rate on the last $300,000 to see what one desk contributes to the homeowner’s quote.</p><a class="text-link" href="./terminal/#placement">Open the placement desk</a></div>
+<div class="rate-ticket" data-entry=""><div class="ticket-top"><b>Underwriting worksheet</b><span>Paper quote</span></div>
+<div class="rate-control" hidden=""><div class="rate-label"><label for="desk-rate">Your annual rate</label><output for="desk-rate" id="rate-view">3.50%</output></div>
+<input aria-valuetext="3.50 percent" id="desk-rate" max="800" min="100" step="5" type="range" value="350"/><div aria-hidden="true" class="rate-bounds"><span>1.00%</span><span>8.00%</span></div></div>
+<noscript><p>Example annual rate on the last line: 3.50%.</p></noscript>
+<dl class="rate-lines"><div><dt>First two desks</dt><dd>$22,000</dd></div><div><dt>Your $300,000 line</dt><dd id="line-cost">$10,500</dd></div></dl>
+<div class="rate-total"><span>Annual quote</span><output for="desk-rate" id="total-cost">$32,500</output></div>
+<div class="ticket-foot">Illustrative annual cost before taxes and fees.</div>
+</div>
+</div></section>
+<section aria-labelledby="tour-title" class="terminal-tour" id="terminal-tour">
+<div class="wrap tour-layout">
+<div class="tour-controls">
+<div class="overline"><i aria-hidden="true"></i> Public pilot screenshots</div>
+<h2 data-type="" id="tour-title">Tour the terminal<span>.</span></h2>
+<nav aria-label="Terminal views" class="tour-nav">
+<a class="tour-choice is-current" data-tour-choice="trading" href="./terminal/#market" id="tour-tab-trading">Trading desk</a>
+<a class="tour-choice" data-tour-choice="placement" href="./terminal/#placement" id="tour-tab-placement">Placement desk</a>
+<a class="tour-choice" data-tour-choice="catalog" href="./terminal/#events" id="tour-tab-catalog">Event catalog</a>
+</nav>
+</div>
+<div class="tour-exhibit" data-entry="">
+<figure class="tour-view" data-tour-view="trading" id="tour-view-trading">
+<div class="tour-frame"><div class="tour-screen">
+<picture>
+<source media="(max-width: 640px)" srcset="./welcome/tour/trading-dark-mobile.webp"/>
+<img alt="Yes market depth for the Mesa wildfire perimeter, with a 40-cent bid and a 42-cent ask." decoding="async" height="530" loading="lazy" src="./welcome/tour/trading-dark-wide.webp" width="1120"/>
+</picture>
+</div></div>
+<figcaption><span>Mesa wildfire perimeter · Yes depth</span><a href="./terminal/#market">Open trading desk</a></figcaption>
+</figure>
+<figure class="tour-view" data-tour-view="placement" hidden="" id="tour-view-placement">
+<div class="tour-frame"><div class="tour-screen">
+<template><picture>
+<source media="(max-width: 640px)"/>
+<img alt="The wildfire placement shows $700,000 allocated to two desks and $300,000 still open." decoding="async" height="535" loading="lazy" width="1120"/>
+</picture></template>
+</div></div>
+<figcaption><span>California wildfire placement · Desk allocations</span><a href="./terminal/#placement">Open placement desk</a></figcaption>
+</figure>
+<figure class="tour-view" data-tour-view="catalog" hidden="" id="tour-view-catalog">
+<div class="tour-frame"><div class="tour-screen">
+<template><picture>
+<source media="(max-width: 640px)"/>
+<img alt="The catalog lists a Los Angeles earthquake event and the historical Mesa wildfire market." decoding="async" height="435" loading="lazy" width="1120"/>
+</picture></template>
+</div></div>
+<figcaption><span>Event markets · Published listings</span><a href="./terminal/#events">Open event catalog</a></figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section aria-labelledby="practice-title" class="practice-band" id="practice-feed"><div class="wrap">
+<div class="feed-heading"><div><div class="overline"><i aria-hidden="true"></i> Automated practice desk</div><h2 data-type="" id="practice-title">Inside the event order book<span>.</span></h2></div>
+<div class="feed-about"><p id="feed-intro">Automated desks trade paper shares in scheduled rounds. The book shows the most recently reported round.</p><a class="text-link" href="./terminal/#events" id="market-entry">Explore markets</a></div>
+</div>
+<p id="feed-message" role="status" hidden></p>
+<noscript><p>Enable JavaScript to load the practice book.</p></noscript>
+<div class="quote-board" data-feed-state="loading" hidden>
+<div class="quote-last"><span class="micro">Last Yes trade</span><div class="quote-value"><strong id="last-price">—</strong><span class="price-change" id="price-change"></span></div><span class="feed-health" id="feed-health" role="status">Connecting</span><span class="feed-time" id="feed-time">Awaiting exchange data</span></div>
+<div class="chart-cell"><div class="quote-title"><span>Execution history</span><span id="fill-count">Yes price · ¢</span></div>
+<div class="chart-area"><svg aria-label="Execution prices unavailable" hidden="" id="practice-chart" preserveaspectratio="none" role="img" viewbox="0 0 400 88"></svg><p id="chart-empty">Fetching practice fills…</p></div>
+<div class="chart-axis"><span id="chart-start">—</span><span id="chart-end">—</span></div>
+</div>
+<div class="book-cell"><div class="quote-title"><span id="book-heading">Yes order book</span><span>Price × shares</span></div>
+<table class="book"><thead><tr><th scope="col">Bids</th><th scope="col">Asks</th></tr></thead><tbody id="book-rows"><tr><td>—</td><td>—</td></tr></tbody></table>
+</div>
+</div>
+</div></section>
+<section class="chain-section" id="chain-records" aria-labelledby="chain-title">
+  <div class="wrap chain-layout">
+    <div class="chain-copy">
+      <p class="overline"><i aria-hidden="true"></i> Arbitrum Sepolia · Testnet</p>
+      <h2 id="chain-title">Follow a paper trade<br><em>onto Arbitrum.</em></h2>
+      <p>Lineholt groups matched fills into batches and posts a Merkle root for each batch on chain. Open a fill in the explorer to check its price and size against the contract record.</p>
+      <a class="primary" href="./explorer/">Open Arbitrum explorer <span aria-hidden="true">↗</span></a>
+    </div>
+    <figure class="chain-receipt">
+      <figcaption><strong>Automated practice fills</strong><span>10 Dec 2026 · 20:10 UTC</span></figcaption>
+      <table>
+        <thead><tr><th scope="col">Side</th><th scope="col">Shares</th><th scope="col">Price</th></tr></thead>
+        <tbody><tr><th scope="row">Buy Yes</th><td>6</td><td>50¢</td></tr><tr><th scope="row">Buy Yes</th><td>7</td><td>53¢</td></tr></tbody>
+      </table>
+      <a href="https://sepolia.arbiscan.io/tx/0xabbff472e1bcc0a6e89b1a6df8ca6e1364a277999f916f7e54404c92e9adddfe"><span>Block 336,670,831</span> View transaction ↗</a>
+    </figure>
+  </div>
+</section>
+<section aria-labelledby="atlas-title" class="archive-section" id="field-atlas"><div class="wrap archive">
+<figure class="archive-study" data-reveal="">
+<div class="atlas-window" id="atlas-window"><svg aria-label="Archived Mesa perimeter inside the study zone near Apple Valley" role="img" viewbox="400 238 640 484">
+<image aria-hidden="true" height="960" href="./terminal/geography/aerial.webp" width="1440"/>
+<path class="map-zone" d="M497.36,682.4L942.64,682.4L942.64,250.6L497.36,250.6L497.36,682.4Z"></path>
+<path class="map-fire-fill" d="M698.01,490.07L698.73,490.6L697.9,489.09L696.26,488.08L695.25,486.77L694.48,485.19L692.96,486.5L691.45,488.22L689.91,488.99L688.36,489.02L686.39,488.59L685.2,487.63L683.92,486.58L684.01,484.85L682.88,483.77L682.85,482.21L683.98,480.86L683.51,479.44L683.72,477.83L683.62,476.17L683.81,474.25L683.76,472.66L683.95,470.94L685.01,469.56L683.68,468.28L684.06,466.48L684.54,464.75L684.71,462.99L685.61,461.76L687.3,460.63L688.03,459.0L688.31,457.3L689.68,456.51L690.65,454.76L690.75,453.18L689.41,451.73L690.02,447.71L696.27,448.22L701.01,448.74L704.32,450.8L702.82,453.18L707.31,453.28L709.46,455.66L711.05,456.08L712.62,455.02L714.39,455.53L716.21,455.36L716.79,456.82L717.37,458.21L718.29,459.55L719.04,460.87L720.35,461.74L720.04,463.63L720.98,464.96L721.7,466.75L722.51,468.05L723.83,468.89L725.32,470.08L726.37,471.2L727.3,472.83L728.03,474.89L729.62,475.89L731.63,476.2L733.15,475.31L734.56,474.26L736.24,473.74L737.69,472.86L739.47,472.85L741.47,472.38L742.67,470.86L743.56,469.49L743.44,467.5L744.3,466.08L745.69,464.91L746.79,463.82L747.97,462.51L749.38,461.67L750.26,460.31L750.98,458.62L752.27,457.68L753.5,459.05L753.38,460.72L752.92,462.31L752.23,463.66L751.12,464.96L750.23,466.61L748.07,467.18L746.95,468.62L745.67,469.66L744.85,471.39L743.59,472.8L743.12,474.92L742.22,476.69L741.2,478.24L740.26,479.44L738.94,480.94L738.29,482.33L737.71,484.23L736.02,484.97L735.38,486.36L734.81,488.08L734.04,489.6L732.83,490.86L732.37,492.58L731.04,494.04L730.77,495.94L729.56,497.35L728.59,498.78L727.93,500.19L726.95,501.78L726.52,503.93L725.88,506.02L725.46,507.97L724.01,509.26L722.69,510.08L721.22,510.7L719.71,509.66L717.41,509.19L715.66,508.21L714.46,506.99L713.22,506.0L711.84,505.3L709.67,504.67L708.41,503.75L707.22,502.85L705.85,501.43L704.39,500.22L703.48,498.67L701.93,498.13L701.29,496.34L700.05,495.22L699.61,493.19L698.92,491.36L698.01,490.07Z"></path>
+<path class="map-fire-line" d="M698.01,490.07L698.73,490.6L697.9,489.09L696.26,488.08L695.25,486.77L694.48,485.19L692.96,486.5L691.45,488.22L689.91,488.99L688.36,489.02L686.39,488.59L685.2,487.63L683.92,486.58L684.01,484.85L682.88,483.77L682.85,482.21L683.98,480.86L683.51,479.44L683.72,477.83L683.62,476.17L683.81,474.25L683.76,472.66L683.95,470.94L685.01,469.56L683.68,468.28L684.06,466.48L684.54,464.75L684.71,462.99L685.61,461.76L687.3,460.63L688.03,459.0L688.31,457.3L689.68,456.51L690.65,454.76L690.75,453.18L689.41,451.73L690.02,447.71L696.27,448.22L701.01,448.74L704.32,450.8L702.82,453.18L707.31,453.28L709.46,455.66L711.05,456.08L712.62,455.02L714.39,455.53L716.21,455.36L716.79,456.82L717.37,458.21L718.29,459.55L719.04,460.87L720.35,461.74L720.04,463.63L720.98,464.96L721.7,466.75L722.51,468.05L723.83,468.89L725.32,470.08L726.37,471.2L727.3,472.83L728.03,474.89L729.62,475.89L731.63,476.2L733.15,475.31L734.56,474.26L736.24,473.74L737.69,472.86L739.47,472.85L741.47,472.38L742.67,470.86L743.56,469.49L743.44,467.5L744.3,466.08L745.69,464.91L746.79,463.82L747.97,462.51L749.38,461.67L750.26,460.31L750.98,458.62L752.27,457.68L753.5,459.05L753.38,460.72L752.92,462.31L752.23,463.66L751.12,464.96L750.23,466.61L748.07,467.18L746.95,468.62L745.67,469.66L744.85,471.39L743.59,472.8L743.12,474.92L742.22,476.69L741.2,478.24L740.26,479.44L738.94,480.94L738.29,482.33L737.71,484.23L736.02,484.97L735.38,486.36L734.81,488.08L734.04,489.6L732.83,490.86L732.37,492.58L731.04,494.04L730.77,495.94L729.56,497.35L728.59,498.78L727.93,500.19L726.95,501.78L726.52,503.93L725.88,506.02L725.46,507.97L724.01,509.26L722.69,510.08L721.22,510.7L719.71,509.66L717.41,509.19L715.66,508.21L714.46,506.99L713.22,506.0L711.84,505.3L709.67,504.67L708.41,503.75L707.22,502.85L705.85,501.43L704.39,500.22L703.48,498.67L701.93,498.13L701.29,496.34L700.05,495.22L699.61,493.19L698.92,491.36L698.01,490.07Z" pathlength="1"></path>
+</svg><span class="map-stamp">MESA / MARCH 2026</span><span class="map-stamp reading">0.9014 ha</span></div>
+<figcaption><span><i class="zone-key"></i> Study zone</span><span><i class="fire-key"></i> Perimeter</span><button hidden="" id="trace-map" type="button">Trace perimeter</button></figcaption>
+</figure>
+<div class="archive-copy" data-reveal=""><div class="overline"><i aria-hidden="true"></i> Field archive / March 29, 2026</div><h2 data-type="" id="atlas-title">The Mesa<br/> <em>perimeter.</em></h2><p>This replay covers one day near Apple Valley. The pale boundary marks the contract area. Trace the recorded wildfire perimeter in copper, then inspect the settlement below.</p>
+<div class="archive-links"><a class="text-link" href="./terminal/#mesa">Open the historical replay</a><a class="source-link" href="./terminal/geography/sources.txt">Read the geographic sources</a></div>
+</div>
+</div></section>
+<section aria-labelledby="evidence-title" class="evidence-section" id="evidence-file"><div class="wrap evidence-layout">
+<figure class="relief-plate" data-entry=""><img alt="Oblique terrain model of Apple Valley. The copper Mesa fire footprint lies within the pale study-zone outline." decoding="async" height="820" loading="lazy" src="./welcome/mesa-relief.webp" width="1440"/><figcaption>Apple Valley · Oblique terrain reconstruction</figcaption></figure>
+<div class="evidence-copy"><div class="overline"><i aria-hidden="true"></i> Settlement record</div><h2 data-type="" id="evidence-title">Why Mesa<br/><em>settled Void.</em></h2>
+<dl class="evidence-ledger"><div><dt>Contract threshold</dt><dd>1 hectare</dd></div><div><dt>Archived overlap</dt><dd>0.9014 hectares</dd></div><div><dt>Observation window</dt><dd>Incomplete</dd></div></dl>
+<p>The archived perimeter fell short of the threshold. With part of the day missing, the record could support neither Yes nor No. The replay returns 50 paper cents per share on either side.</p>
+<a class="text-link" href="./terminal/geography/evidence.json">Inspect the evidence file</a>
+</div>
+</div></section>
+<section aria-labelledby="community-title" class="workshop" id="event-workshop"><div class="wrap workshop-layout">
+<div class="workshop-copy"><div class="overline"><i aria-hidden="true"></i> Community markets</div><h2 data-type="" id="community-title">Write the rule<br/><em>before the trade.</em></h2><p>Anyone in the paper pilot can publish a Yes or No event. Write a question another person can settle using the evidence you name.</p><a class="primary" href="./terminal/#create">Create an event</a></div>
+<article aria-label="Worked example of a market rule" class="rule-sheet" data-entry=""><div class="rule-cap">Example market rule</div><h3>Will a wildfire overlap at least one hectare of the Mesa zone?</h3>
+<dl><div><dt>Where</dt><dd>Fixed study boundary near Apple Valley, California</dd></div><div><dt>When</dt><dd>March 29, 2026, from 00:00 to 24:00 UTC</dd></div><div><dt>Evidence</dt><dd>Archived NIFC wildfire perimeter and the published zone</dd></div></dl>
+<a class="text-link" href="./terminal/#events">Explore event markets</a>
+</article>
+</div></section>
+<section aria-labelledby="guide-title" class="guide-section" id="pilot-guide"><div class="wrap guide-layout">
+<div><div class="overline"><i aria-hidden="true"></i> Pilot guide</div><h2 data-type="" id="guide-title">Before you begin.</h2><a class="text-link deck-download" href="./welcome/investor-pitch.pdf">Read the investor pitch <small>PDF · 17 pages</small></a></div>
+<div class="guide-questions">
+<details data-entry=""><summary>Can I buy insurance here?</summary><p>This is a paper pilot with fictional homes. You can offer a line, review the premium and withdraw a bid. No policy is issued and no premium is collected.</p></details>
+<details data-entry=""><summary>Does an event price set the home premium?</summary><p>The insurance quote comes from the desks’ bids. Multiply each accepted share of coverage by its annual rate and add the results. Event trades use a separate order book and settle in paper credits.</p></details>
+<details data-entry=""><summary>Where can I see my positions again?</summary><p>Return with the same browser profile and open your <a href="./terminal/#account">paper portfolio</a>. A session lasts seven days. The historical replay and community events keep separate wallets.</p></details>
+</div>
+</div></section>
+<section aria-labelledby="closing-title" class="closing" id="start-here"><div class="wrap closing-layout">
+<div class="closing-intro"><div class="overline"><i aria-hidden="true"></i> Enter the paper pilot</div><h2 data-type="" id="closing-title">Choose a desk.</h2></div><div aria-hidden="true" class="fold-sample"><canvas></canvas></div>
+<ul class="closing-links"><li data-entry=""><a href="./terminal/#placement"><span>Underwriting</span><b>Bid on coverage</b></a></li><li data-entry=""><a href="./terminal/#events"><span>Event trading</span><b>Find a market</b></a></li><li data-entry=""><a href="./terminal/#create"><span>Market creation</span><b>Publish a question</b></a></li></ul>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="footer-main"><div><a aria-label="Lineholt home" class="brand" href="./"><span aria-hidden="true" class="ridge"></span>Lineholt</a><p>A paper auction where underwriting desks bid to offer home insurance.</p></div>
+<nav aria-label="Footer navigation"><div><b>Insurance auction</b><a href="#price-lab">Quote calculator</a><a data-placement-entry="" href="./terminal/#placement">Try the insurance auction</a><a href="#quote-story">Quote walkthrough</a></div><div><b>Trading</b><a href="#terminal-tour">Terminal tour</a><a data-terminal-entry="" href="./terminal/">Trading desk</a><a href="./terminal/#events">Event markets</a><a href="./terminal/#account">Paper portfolio</a><a href="./explorer/">Arbitrum explorer</a></div><div><b>Field atlas</b><a href="#evidence-file">Settlement record</a><a href="./terminal/#mesa">Mesa replay</a><a href="./terminal/geography/sources.txt">Data sources</a></div></nav>
+</div><div class="footer-note">Paper credits have no cash value. Simulated placements do not bind insurance coverage.</div></div></footer>
+</body>
+</html>

@@ -10,4 +10,4 @@
 | 6. Testnet evidence | In progress | Two paper outcomes are recorded on Arbitrum Sepolia. Reviewers can compare evidence bytes and paper payouts to the registry. Complete observation history, independent replication and external review remain open. |
 | 7. Funded products | Planned | Obtain signed operating roles, lawful product permissions, collateral, claims arrangements and supporting operations. A lawyer must confirm the US path. |
 
-Arbitrum One and Robinhood Chain (Arbitrum Orbit) are future targets for the receipt contract. [Current testnet deployment and transactions](../README.md#live-on-arbitrum-sepolia)
+The TradeTape and the settlement registry run on Arbitrum Sepolia with a public [explorer](https://vixitai.com/lineholt/explorer/). Next is a Robinhood Chain testnet mirror, then Arbitrum One after an external contract review. [Plan, costs and gates](ARBITRUM.md#path-to-robinhood-chain-and-arbitrum-one) · [Current testnet deployment and transactions](../README.md#live-on-arbitrum-sepolia)

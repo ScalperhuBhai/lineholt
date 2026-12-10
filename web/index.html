@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101311">
+  <meta name="theme-color" content="#142b23">
   <title>Lineholt | Paper exchange</title>
   <meta name="description" content="A local paper exchange for California wildfire events and a fictional dwelling placement.">
   <link rel="icon" href="./assets/lineholt-ridge.svg" type="image/svg+xml">
@@ -14,13 +14,14 @@
   <a class="skip" href="#workspace">Skip to workspace</a>
   <header class="mast">
     <div class="mast-inner">
-      <a class="brand" href="#market" aria-label="Lineholt featured market"><img src="./assets/lineholt-ridge.svg" width="35" height="35" alt="">Lineholt</a>
+      <a class="brand" href="../" aria-label="Lineholt home"><span class="ridge" aria-hidden="true"></span>Lineholt</a>
       <nav class="navigation" aria-label="Exchange">
         <a href="#market" data-nav="market">Trading</a>
         <a href="#placement" data-nav="placement" aria-label="Broker placement"><span class="nav-wide">Broker placement</span><span class="nav-narrow" aria-hidden="true">Placement</span></a>
         <a href="#evidence" data-nav="evidence">Evidence</a>
         <a href="#events" data-nav="events" aria-label="Event catalog"><span class="nav-wide">Event catalog</span><span class="nav-narrow" aria-hidden="true">Events</span></a>
         <a href="#tape" data-nav="tape">Trade tape</a>
+        <a href="../explorer/" aria-label="Arbitrum explorer">Explorer</a>
       </nav>
       <div class="mast-tools"><button id="theme" type="button" aria-label="Use light theme" title="Use light theme">◐</button><a href="#create" class="outlined">Create event</a></div>
     </div>
@@ -32,7 +33,7 @@
     <div class="start-steps"><a href="#market" data-act="start-trade">Trade an insured event</a><a href="#placement">Fill a $1M placement</a><button type="button" data-act="about">Check settlement on Arbitrum</button></div>
   </section>
   <main id="workspace" tabindex="-1"><section class="loading"><h1>Los Angeles wildfire</h1><p>Opening the local paper exchange…</p></section></main>
-  <footer><span>Lineholt · Paper exchange</span><button data-act="show-start" type="button">Start here</button><button type="button" data-act="about" aria-haspopup="dialog">Testnet settlement receipts</button></footer>
+  <footer><span>Lineholt · Paper exchange</span><a class="text-link" href="#account">Paper portfolio</a><button data-act="show-start" type="button">Start here</button><button type="button" data-act="about" aria-haspopup="dialog">Testnet settlement receipts</button></footer>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript><p>Enable JavaScript to place paper orders and verify the archive.</p></noscript>

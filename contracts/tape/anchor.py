@@ -21,20 +21,54 @@ class RpcError(RuntimeError):
 
 
 class RPC:
-    def __init__(self, url):
-        self.url = url
+    """JSON-RPC over one or more public endpoints of the same chain.
 
-    def __call__(self, method, *params):
+    Calls stay on the endpoint that last answered. When it fails (transport error or an RPC
+    error such as a pruned-state reply), the next endpoint is tried; five minutes after a
+    failover, calls return to the first endpoint. Every endpoint must
+    report the same chain and genesis block; the worker checks both before each step."""
+
+    def __init__(self, urls):
+        self.urls = [u.strip() for u in (urls.split(',') if isinstance(urls, str) else urls) if u.strip()]
+        require(self.urls, 'no RPC endpoint configured')
+        self.index, self.moved = 0, 0.0
+
+    @property
+    def url(self):
+        return self.urls[self.index]
+
+    def once(self, url, method, params):
         body = json.dumps({'jsonrpc':'2.0','id':1,'method':method,'params':params}).encode()
         try:
-            with urlopen(Request(self.url,body,{'Content-Type':'application/json','User-Agent':'Lineholt-TradeTape/2'}),timeout=25) as response:
+            with urlopen(Request(url,body,{'Content-Type':'application/json','User-Agent':'Lineholt-TradeTape/2'}),timeout=20) as response:
                 reply = json.load(response)
         except (OSError, URLError, ValueError):
             raise RpcError(f'{method} unavailable') from None
+        if not isinstance(reply, dict):
+            raise RpcError(f'{method} malformed reply')
         if 'error' in reply:
-            raise RpcError(f'{method} RPC error {reply["error"].get("code")}')
-        require('result' in reply, 'malformed RPC response')
+            error = reply['error'] if isinstance(reply['error'], dict) else {}
+            raise RpcError(f'{method} RPC error {error.get("code")}')
+        if 'result' not in reply:
+            raise RpcError(f'{method} malformed reply')
         return reply['result']
+
+    def __call__(self, method, *params):
+        # Return to the first (preferred) endpoint a few minutes after a failover.
+        if self.index and time.monotonic() - self.moved > 300:
+            self.index = 0
+        failure = None
+        for step in range(len(self.urls)):
+            index = (self.index + step) % len(self.urls)
+            try:
+                result = self.once(self.urls[index], method, params)
+            except RpcError as error:
+                failure = error
+                continue
+            if index != self.index:
+                self.index, self.moved = index, time.monotonic()
+            return result
+        raise failure
 
 
 def env_int(name, default=None, minimum=0):
@@ -172,8 +206,15 @@ class Worker:
         fixed(genesis,32)
         self.genesis_hash = genesis
         if c.genesis:
-            deployed = self.rpc('eth_getCode',c.contract,hex(c.genesis))
-            require(deployed.lower()==runtime(c.recorder),'contract mismatch at configured deployment block')
+            # Public full nodes prune old state, so this archive check is best effort. When an
+            # endpoint still serves the deployment block, its code must match. The checks of the
+            # latest runtime and immutable recorder below always run.
+            try:
+                deployed = self.rpc('eth_getCode',c.contract,hex(c.genesis))
+            except RpcError:
+                print('anchor: deployment-block state is pruned on every endpoint; checking latest code only',flush=True)
+            else:
+                require(deployed.lower()==runtime(c.recorder),'contract mismatch at configured deployment block')
         require(self.rpc('eth_getCode',c.contract,'latest').lower()==runtime(c.recorder),
                 'runtime bytecode or immutable recorder differs from compiled TradeTape')
         who = self.rpc('eth_call',{'to':c.contract,'data':'0xf33930d9'},'latest')
@@ -203,7 +244,10 @@ class Worker:
 
     def canonical(self, block_number, block_hash):
         block = self.rpc('eth_getBlockByNumber',hex(block_number),False)
-        return bool(block and block['hash'].lower() == block_hash)
+        if not block:
+            # An endpoint behind the checkpoint proves nothing about a reorganisation.
+            raise RpcError('RPC endpoint is behind the last checkpoint')
+        return block['hash'].lower() == block_hash
 
     def rewind(self):
         # A surviving descendant block commits to all its ancestors. Inspect older checkpoints
@@ -378,7 +422,7 @@ def main():
     args=parser.parse_args()
     os.umask(0o077)
     cfg=Settings()
-    rpc=RPC(os.environ['TAPE_RPC_URL'])
+    rpc=RPC(os.getenv('TAPE_RPC_URLS') or os.environ['TAPE_RPC_URL'])
     cfg.folder.mkdir(mode=0o700,parents=True,exist_ok=True)
     with cfg.db.with_name(cfg.db.name + '.tape.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -390,17 +434,29 @@ def main():
             if args.mode=='local':
                 init_local(rpc,cfg,db)
             w=Worker(cfg,db,rpc)
-            try:
-                w.bind()
-            except (ValueError,RpcError):
-                w.status('offline')
-                raise
             stopping=False
             def stop(_signum,_frame):
                 nonlocal stopping
                 stopping=True
             signal.signal(signal.SIGTERM,stop)
             signal.signal(signal.SIGINT,stop)
+            # An unreachable RPC is temporary: keep the status honest and retry with backoff.
+            # An identity mismatch (ValueError) still stops the worker for operator review.
+            delay=cfg.period
+            while True:
+                try:
+                    w.bind()
+                    break
+                except RpcError as error:
+                    w.status('offline')
+                    print(f'anchor: binding deferred: {error}',flush=True)
+                    if args.once or stopping:
+                        return 1
+                    time.sleep(delay)
+                    delay=min(delay*2,120)
+                except ValueError:
+                    w.status('offline')
+                    raise
             while not stopping:
                 try:
                     w.step(args.flush)

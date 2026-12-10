@@ -9,9 +9,69 @@ use axum::{extract::State, http::StatusCode, Json};
 use rand::{rngs::OsRng, RngCore};
 use serde_json::Value;
 use sqlx::{SqliteConnection, SqlitePool};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const HOUR: i64 = 3600;
 pub const TICK: i64 = 4;
+
+/// Set once at startup when the server drives the automated desk on a fixed cadence.
+/// Visitor requests then only read the desk, so its on-chain volume does not depend on traffic.
+static SCHEDULED: AtomicBool = AtomicBool::new(false);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Schedule {
+    pub every: i64,
+    pub burst: u32,
+}
+
+impl Schedule {
+    /// `LINEHOLT_PRACTICE_CADENCE` seconds (60..=86400; unset or 0 keeps visitor-driven ticks)
+    /// and `LINEHOLT_PRACTICE_BURST` automated ticks per run (1..=8, default 2).
+    pub fn parse(cadence: Option<&str>, burst: Option<&str>) -> Result<Option<Self>, String> {
+        let every = match cadence.map(str::trim) {
+            None | Some("") | Some("0") => return Ok(None),
+            Some(v) => v
+                .parse::<i64>()
+                .ok()
+                .filter(|v| (60..=86_400).contains(v))
+                .ok_or("LINEHOLT_PRACTICE_CADENCE must be 0 or 60..=86400 seconds")?,
+        };
+        let burst = match burst.map(str::trim) {
+            None | Some("") => 2,
+            Some(v) => v
+                .parse::<u32>()
+                .ok()
+                .filter(|v| (1..=8).contains(v))
+                .ok_or("LINEHOLT_PRACTICE_BURST must be 1..=8")?,
+        };
+        Ok(Some(Self { every, burst }))
+    }
+    /// Next run strictly after `t`, ten minutes past a cadence boundary (for cadences above
+    /// ten minutes), so each hourly round opens after its start and settles at its close.
+    pub fn next_run(&self, t: i64) -> i64 {
+        let offset = 600 % self.every;
+        ((t - offset).div_euclid(self.every) + 1) * self.every + offset
+    }
+}
+
+/// Run the automated desk forever: `burst` consecutive ticks every `every` seconds.
+pub async fn drive(pool: SqlitePool, schedule: Schedule) {
+    SCHEDULED.store(true, Ordering::Relaxed);
+    loop {
+        let t = now();
+        let at = schedule.next_run(t);
+        tokio::time::sleep(std::time::Duration::from_secs((at - t) as u64)).await;
+        for i in 0..schedule.burst {
+            if i > 0 {
+                tokio::time::sleep(std::time::Duration::from_millis(TICK as u64 * 1000 + 250))
+                    .await;
+            }
+            if let Err(error) = advance(&pool, now()).await {
+                eprintln!("Automated practice desk: {}", error.1);
+            }
+        }
+    }
+}
 
 pub async fn init(pool: &SqlitePool) -> Result<(), sqlx::Error> {
     sqlx::query(
@@ -37,6 +97,9 @@ pub(crate) async fn publish(conn: &mut SqliteConnection, room: &Room, t: i64) ->
     Ok(())
 }
 pub async fn observe(app: &Shared, t: i64) -> Result<(), Error> {
+    if SCHEDULED.load(Ordering::Relaxed) {
+        return Ok(());
+    }
     // A request can advance only the present slot. Concurrent viewers share a single update.
     let slot = t.div_euclid(TICK);
     let mut last = app.practice_slot.lock().await;
